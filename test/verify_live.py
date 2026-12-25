@@ -8,7 +8,7 @@
      기존 서브도메인 5곳(bus·pay·calendar·apply·issue) CNAME 불변 + HTTP 200
   4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 버터 크림 배경·클레이 배너 이음새·아이콘 5종·
      카드·색·링크·설치 바·넘침 0·콘솔 오류 0
-  5. 증거 스크린샷: preview/live_butter_mobile.png · live_portal_new_logo_mobile.png · live_butter_mobile_dark.png · live_butter_desktop.png
+  5. 증거 스크린샷: preview/live_butter_mobile.png · live_portal_new_logo_mobile.png · live_portal_renamed_mobile.png · live_butter_mobile_dark.png · live_butter_desktop.png
 """
 import hashlib
 import json
@@ -38,7 +38,7 @@ EXPECTED_APPS = [
     ("bus", "진안 버스", "https://bus.jin-an.kr"),
     ("calendar", "진안 달력", "https://calendar.jin-an.kr"),
     ("apply", "진안 구인·지원", "https://apply.jin-an.kr"),
-    ("issue", "진안 현안 추적", "https://issue.jin-an.kr"),
+    ("issue", "진안 현안 따라가기", "https://issue.jin-an.kr"),
     ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
 ]
 CLAY_ASSETS = ["/assets/hero-jinan-clay.webp", "/assets/logo-portal.webp", "/assets/icon-bus.webp", "/assets/icon-pay.webp",
@@ -166,7 +166,7 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v4" in swl and "jinan-portal-v3" not in swl, "sw.js 캐시 버전 v4")
+    t.ok("jinan-portal-v5" in swl and "jinan-portal-v4" not in swl, "sw.js 캐시 버전 v5")
     t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
@@ -247,6 +247,13 @@ def main():
                 st = im.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
                 t.ok(st == [256, 256, True], f"[{name}] {aid} 아이콘 로드 256×256 ({st})")
             order = page.evaluate("() => Array.from(document.querySelectorAll('.app')).map(e => e.dataset.app)")
+            iss_name = page.locator('.app[data-app="issue"] .app-name')
+            t.ok(iss_name.inner_text() == "진안 현안 따라가기", f"[{name}] 진안 현안 따라가기 이름 ({iss_name.inner_text()!r})")
+            inb = iss_name.bounding_box()
+            want_h = 24 if w < 720 else 28
+            t.ok(inb and inb["height"] <= want_h, f"[{name}] 진안 현안 따라가기 이름 1줄 ({round(inb['height'], 1) if inb else None}px)")
+            inov = iss_name.evaluate("e => e.scrollWidth - e.clientWidth")
+            t.ok(inov <= 1, f"[{name}] 진안 현안 따라가기 이름 말줄임 없음 (overflow {inov}px)")
             t.ok(order == [a[0] for a in EXPECTED_APPS], f"[{name}] 카드 순서 {order}")
             t.ok(page.locator(".app").last.get_attribute("data-app") == "pay", f"[{name}] 마지막 카드 빠망아 도와줘!")
             if w == 1280:
@@ -298,6 +305,7 @@ def main():
             if name == "mobile":
                 shot(page, "live_butter_mobile_reordered.png")
                 shot(page, "live_portal_new_logo_mobile.png")
+                shot(page, "live_portal_renamed_mobile.png")
             # 설치 시트 매트릭스 1종(라이브)
             page.locator("#installBtn").click()
             page.wait_for_selector("#installGuide:not([hidden])")

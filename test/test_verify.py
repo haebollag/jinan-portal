@@ -47,7 +47,7 @@ EXPECTED = [
      "/assets/icon-calendar.webp", "rgb(224, 73, 27)", "rgb(255, 240, 233)", "rgb(255, 156, 114)", "rgb(58, 30, 18)", "ico-calendar"),
     ("apply", "진안 구인·지원", "동네 구인공고와 지원사업 마감 D-day", "https://apply.jin-an.kr",
      "/assets/icon-apply.webp", "rgb(37, 99, 235)", "rgb(236, 243, 255)", "rgb(138, 180, 255)", "rgb(21, 35, 60)", "ico-job"),
-    ("issue", "진안 현안 추적", "공식 기록·보도 출처 기반 타임라인", "https://issue.jin-an.kr",
+    ("issue", "진안 현안 따라가기", "공식 기록·보도 출처 기반 타임라인", "https://issue.jin-an.kr",
      "/assets/icon-issue.webp", "rgb(79, 70, 229)", "rgb(238, 240, 254)", "rgb(165, 180, 252)", "rgb(30, 33, 64)", "ico-issue"),
     ("pay", "빠망아 도와줘!", "빠망카드 가맹점 466곳 찾기", "https://pay.jin-an.kr",
      "/assets/icon-pay.webp", "rgb(21, 128, 61)", "rgb(230, 245, 235)", "rgb(123, 214, 154)", "rgb(19, 41, 27)", "ico-card"),
@@ -656,7 +656,7 @@ def main():
         t.ok(mf["theme_color"] == BUTTER and mf["background_color"] == BUTTER, f"manifest theme/background {BUTTER} ({mf['theme_color']}/{mf['background_color']})")
         t.ok(len(mf["icons"]) == 3 and any(i["purpose"] == "maskable" for i in mf["icons"]), "manifest 아이콘 3종(any 2 + maskable)")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v4" in swtxt and "jinan-portal-v3" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v4·no-store")
+        t.ok("jinan-portal-v5" in swtxt and "jinan-portal-v4" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v5·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
         page.wait_for_timeout(1500)
         sw_state = page.evaluate("""async () => {
@@ -668,7 +668,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v4"] and sw_state["cached"] >= 16, f"캐시 v4에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v5"] and sw_state["cached"] >= 16, f"캐시 v5에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

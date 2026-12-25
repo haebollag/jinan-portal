@@ -47,7 +47,7 @@
     },
     {
       "id": "issue",
-      "name": "진안 현안 추적",
+      "name": "진안 현안 따라가기",
       "desc": "공식 기록·보도 출처 기반 타임라인",
       "url": "https://issue.jin-an.kr",
       "host": "issue.jin-an.kr",

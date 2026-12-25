@@ -41,7 +41,7 @@ LABELS = {
     "pay": "빠망아 도와줘!",
     "calendar": "진안 달력",
     "apply": "진안 구인·지원",
-    "issue": "진안 현안 추적",
+    "issue": "진안 현안 따라가기",
 }
 
 
@@ -149,7 +149,7 @@ def make_og(src, W=1200, H=630):
     d.text(((W - (sw[2] - sw[0])) // 2, 446), sub, font=fs, fill=MUTED)
 
     # 5개 칩
-    chips = ["진안 버스", "빠망아 도와줘!", "진안 달력", "진안 구인·지원", "진안 현안 추적"]
+    chips = ["진안 버스", "빠망아 도와줘!", "진안 달력", "진안 구인·지원", "진안 현안 따라가기"]
     fc = ImageFont.truetype(FONT_KR, 24)
     pad_x, gap, ch_h = 20, 12, 46
     widths = []
