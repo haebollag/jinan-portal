@@ -20,20 +20,6 @@
       "tint_dark": "#35260F"
     },
     {
-      "id": "pay",
-      "name": "빠망아 도와줘!",
-      "desc": "빠망카드 가맹점 466곳 찾기",
-      "url": "https://pay.jin-an.kr",
-      "host": "pay.jin-an.kr",
-      "icon": "card",
-      "img": "/assets/icon-pay.webp",
-      "color": "#15803D",
-      "tint": "#E6F5EB",
-      "color_dark": "#7BD69A",
-      "tint_dark": "#13291B",
-      "note": "픽앤고 님 제작 · 허락 받아 연결"
-    },
-    {
       "id": "calendar",
       "name": "진안 달력",
       "desc": "축제·체험·교육·주민참여 일정",
@@ -71,11 +57,21 @@
       "tint": "#EEF0FE",
       "color_dark": "#A5B4FC",
       "tint_dark": "#1E2140"
+    },
+    {
+      "id": "pay",
+      "name": "빠망아 도와줘!",
+      "desc": "빠망카드 가맹점 466곳 찾기",
+      "url": "https://pay.jin-an.kr",
+      "host": "pay.jin-an.kr",
+      "icon": "card",
+      "img": "/assets/icon-pay.webp",
+      "color": "#15803D",
+      "tint": "#E6F5EB",
+      "color_dark": "#7BD69A",
+      "tint_dark": "#13291B",
+      "note": "픽앤고 님 제작 · 허락 받아 연결"
     }
   ],
-  "news": {
-    "label": "진안신문 바로가기 ↗",
-    "url": "https://www.janews.co.kr/"
-  },
   "footer": "지역청년문화 사회적협동조합 해볼락"
 }

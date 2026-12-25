@@ -3,7 +3,7 @@
 
 검증 항목
   1. apps.json 데이터 — 수록 앱 5개, 이름·설명·URL·클레이 아이콘 img, 빠망아 도와줘! 원 제작자 표기,
-     금지 문구('진안읍 사용 불가'·'진안읍') 0건, 진안신문 링크, 푸터 문구, OG 메타, 종이 노이즈/그레인 없음
+     금지 문구('진안읍 사용 불가'·'진안읍') 0건, 진안신문 링크 0건(삭제), 푸터 문구, OG 메타, 종이 노이즈/그레인 없음
   2. 클레이 에셋 — hero-jinan-clay.webp 2048×410 · 아이콘 5종 256×256 · og-image.png 1200×630
   3. 모바일 390×844 라이트 — 버터 크림 배경(#F6F2E6), 배너 이음새(이미지 상단 픽셀 ≈ 배경색)·
      배너 전체 표시(잘림 0), 5개 카드(클레이 아이콘·href·색·노트)·스태거 모션·눌림 scale(.98)·
@@ -15,7 +15,7 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v2 등록·활성·assets 캐시
+  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v3 등록·활성·assets 캐시
 """
 import functools
 import json
@@ -41,19 +41,18 @@ CARD_LIGHT = "#FFFDF8"
 EXPECTED = [
     ("bus", "진안 버스", "진안군 버스 시간표·노선·정류장 검색", "https://bus.jin-an.kr",
      "/assets/icon-bus.webp", "rgb(180, 83, 9)", "rgb(251, 241, 225)", "rgb(242, 192, 120)", "rgb(53, 38, 15)", "ico-bus"),
-    ("pay", "빠망아 도와줘!", "빠망카드 가맹점 466곳 찾기", "https://pay.jin-an.kr",
-     "/assets/icon-pay.webp", "rgb(21, 128, 61)", "rgb(230, 245, 235)", "rgb(123, 214, 154)", "rgb(19, 41, 27)", "ico-card"),
     ("calendar", "진안 달력", "축제·체험·교육·주민참여 일정", "https://calendar.jin-an.kr",
      "/assets/icon-calendar.webp", "rgb(224, 73, 27)", "rgb(255, 240, 233)", "rgb(255, 156, 114)", "rgb(58, 30, 18)", "ico-calendar"),
     ("apply", "진안 구인·지원", "동네 구인공고와 지원사업 마감 D-day", "https://apply.jin-an.kr",
      "/assets/icon-apply.webp", "rgb(37, 99, 235)", "rgb(236, 243, 255)", "rgb(138, 180, 255)", "rgb(21, 35, 60)", "ico-job"),
     ("issue", "진안 현안 추적", "공식 기록·보도 출처 기반 타임라인", "https://issue.jin-an.kr",
      "/assets/icon-issue.webp", "rgb(79, 70, 229)", "rgb(238, 240, 254)", "rgb(165, 180, 252)", "rgb(30, 33, 64)", "ico-issue"),
+    ("pay", "빠망아 도와줘!", "빠망카드 가맹점 466곳 찾기", "https://pay.jin-an.kr",
+     "/assets/icon-pay.webp", "rgb(21, 128, 61)", "rgb(230, 245, 235)", "rgb(123, 214, 154)", "rgb(19, 41, 27)", "ico-card"),
 ]
 PAY_NOTE = "픽앤고 님 제작 · 허락 받아 연결"
 FORBIDDEN = "진안읍 사용 불가"
 FOOTER = "지역청년문화 사회적협동조합 해볼락"
-NEWS_URL = "https://www.janews.co.kr/"
 HERO = "/assets/hero-jinan-clay.webp"
 
 IOS_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"
@@ -160,11 +159,11 @@ def main():
         t.ok(a["desc"] == desc, f"[{aid}] 설명")
         t.ok(a["url"] == url, f"[{aid}] URL {url} ({a['url']})")
         t.ok(a.get("img") == img, f"[{aid}] 클레이 아이콘 img {img} ({a.get('img')})")
-    t.ok(apps[1].get("note") == PAY_NOTE, f"빠망아 도와줘! 원 제작자 표기 ({apps[1].get('note')!r})")
-    t.ok(all("note" not in a for j, a in enumerate(apps) if j != 1), "다른 앱에는 note 없음")
+    t.ok(apps[4].get("note") == PAY_NOTE, f"빠망아 도와줘! 원 제작자 표기 ({apps[4].get('note')!r})")
+    t.ok(all("note" not in a for j, a in enumerate(apps) if j != 4), "다른 앱에는 note 없음")
     t.ok(data["footer"] == FOOTER, "footer 문구")
-    t.ok(data["news"]["url"] == NEWS_URL, "진안신문 URL")
-    t.ok(data["news"]["label"] == "진안신문 바로가기 ↗", f"진안신문 라벨 ({data['news']['label']!r})")
+    t.ok("news" not in data, "apps.json news 항목 없음(진안신문 링크 삭제)")
+    t.ok(apps[-1]["id"] == "pay", "마지막 앱은 빠망아 도와줘!")
     raw_all = ""
     for f in ["apps.json", "index.html", "manifest.json", "sw.js", "README.md"]:
         pth = os.path.join(ROOT, f)
@@ -172,6 +171,7 @@ def main():
             raw_all += open(pth, encoding="utf-8").read()
     t.ok(FORBIDDEN not in raw_all, f"금지 문구 '{FORBIDDEN}' 없음")
     t.ok("진안읍" not in raw_all, "'진안읍' 언급 없음")
+    t.ok("진안신문" not in raw_all and "janews" not in raw_all, "진안신문 링크·문구 0건(삭제)")
     t.ok("픽앤고" in raw_all, "'픽앤고' 표기 존재")
     html_raw = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     low = html_raw.lower()
@@ -325,15 +325,9 @@ def main():
         t.ok(FORBIDDEN not in body_txt and "진안읍" not in body_txt, "화면에 금지 문구 없음")
         t.ok(page.locator("footer .org").inner_text().strip() == FOOTER, f"푸터 '{FOOTER}'")
         t.ok(page.locator("footer").inner_text().strip() == FOOTER, "푸터는 한 줄만")
-        nl = page.locator("#newsLink")
-        t.ok(nl.count() == 1 and nl.is_visible(), "진안신문 링크 보임")
-        ntxt = " ".join(nl.inner_text().split())
-        t.ok(ntxt == "진안신문 바로가기 ↗", f"진안신문 문구 ({ntxt!r})")
-        t.ok(nl.get_attribute("href") == NEWS_URL, f"진안신문 href ({nl.get_attribute('href')})")
-        t.ok(nl.get_attribute("target") == "_blank", "진안신문 target=_blank")
-        nrel = (nl.get_attribute("rel") or "").split()
-        t.ok("noopener" in nrel and "noreferrer" in nrel, f"진안신문 rel ({nl.get_attribute('rel')})")
-        t.ok(text_block_height(page, "#newsLink") <= 24, "진안신문 1줄")
+        t.ok(page.locator("#newsLink").count() == 0, "진안신문 링크 없음(#newsLink 0개)")
+        t.ok(page.locator(".below").count() == 0, "진안신문 링크 자리(.below) 없음")
+        t.ok("진안신문" not in body_txt and "janews" not in body_txt, "화면에 진안신문 문구 없음")
         boxes = [page.locator(f'.app[data-app="{e[0]}"]').bounding_box() for e in EXPECTED]
         t.ok(all(b and b["height"] >= 44 for b in boxes), "카드 터치 높이 ≥ 44px")
         t.ok(all(b and b["y"] + b["height"] <= 844 for b in boxes), "5개 카드 모두 첫 화면 안")
@@ -561,7 +555,7 @@ def main():
         ctx.close()
 
         # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v2)")
+        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v3)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
                     "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png", "/sw.js", "/apps.json",
@@ -577,7 +571,7 @@ def main():
         t.ok(mf["theme_color"] == BUTTER and mf["background_color"] == BUTTER, f"manifest theme/background {BUTTER} ({mf['theme_color']}/{mf['background_color']})")
         t.ok(len(mf["icons"]) == 3 and any(i["purpose"] == "maskable" for i in mf["icons"]), "manifest 아이콘 3종(any 2 + maskable)")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v2" in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v2·no-store")
+        t.ok("jinan-portal-v3" in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v3·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종")
         page.wait_for_timeout(1500)
         sw_state = page.evaluate("""async () => {
@@ -589,7 +583,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v2"] and sw_state["cached"] >= 15, f"캐시 v2에 셸+클레이 에셋 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v3"] and sw_state["cached"] >= 15, f"캐시 v3에 셸+클레이 에셋 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

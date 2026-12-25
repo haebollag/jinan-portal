@@ -35,10 +35,10 @@ EXPECTED_CNAMES = {
 }
 EXPECTED_APPS = [
     ("bus", "진안 버스", "https://bus.jin-an.kr"),
-    ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
     ("calendar", "진안 달력", "https://calendar.jin-an.kr"),
     ("apply", "진안 구인·지원", "https://apply.jin-an.kr"),
     ("issue", "진안 현안 추적", "https://issue.jin-an.kr"),
+    ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
 ]
 CLAY_ASSETS = ["/assets/hero-jinan-clay.webp", "/assets/icon-bus.webp", "/assets/icon-pay.webp",
                "/assets/icon-calendar.webp", "/assets/icon-apply.webp", "/assets/icon-issue.webp"]
@@ -164,7 +164,7 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v2" in swl, "sw.js 캐시 버전 v2")
+    t.ok("jinan-portal-v3" in swl, "sw.js 캐시 버전 v3")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
     t.ok(mf.get("theme_color") == BUTTER, f"manifest theme_color {BUTTER} ({mf.get('theme_color')})")
@@ -214,6 +214,15 @@ def main():
                 t.ok(im.count() == 1 and im.get_attribute("src") == f"/assets/icon-{aid}.webp", f"[{name}] {aid} 클레이 아이콘")
                 st = im.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
                 t.ok(st == [256, 256, True], f"[{name}] {aid} 아이콘 로드 256×256 ({st})")
+            order = page.evaluate("() => Array.from(document.querySelectorAll('.app')).map(e => e.dataset.app)")
+            t.ok(order == [a[0] for a in EXPECTED_APPS], f"[{name}] 카드 순서 {order}")
+            t.ok(page.locator(".app").last.get_attribute("data-app") == "pay", f"[{name}] 마지막 카드 빠망아 도와줘!")
+            if w == 1280:
+                t.ok(page.locator(".app").first.get_attribute("data-app") == "bus", "[desktop] 첫 카드 진안 버스 전체 폭")
+                b0 = page.locator(".app").first.bounding_box(); b1 = page.locator(".app").nth(1).bounding_box()
+                t.ok(b0["width"] > b1["width"] * 1.6, "[desktop] 첫 카드 전체 폭 유지")
+                t.ok(abs(page.locator(".app").nth(3).bounding_box()["y"] - page.locator(".app").nth(4).bounding_box()["y"]) < 2, "[desktop] 4·5번째 카드 같은 줄")
+            t.ok(page.locator("#newsLink").count() == 0 and "진안신문" not in page.inner_text("body"), f"[{name}] 진안신문 링크 없음")
             hb = page.locator("#heroBanner")
             hst = hb.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
             t.ok(hst == [2048, 410, True], f"[{name}] 클레이 배너 로드 2048×410 ({hst})")
@@ -228,9 +237,7 @@ def main():
             t.ok("픽앤고 님 제작 · 허락 받아 연결" in page.inner_text(".app[data-app=\"pay\"]"), f"[{name}] 픽앤고 표기")
             t.ok("진안읍 사용 불가" not in page.inner_text("body"), f"[{name}] 금지 문구 없음")
             t.ok(page.locator("footer").inner_text().strip() == "지역청년문화 사회적협동조합 해볼락", f"[{name}] 푸터")
-            nl = page.locator("#newsLink")
-            t.ok(nl.is_visible() and " ".join(nl.inner_text().split()) == "진안신문 바로가기 ↗", f"[{name}] 진안신문 링크")
-            t.ok(nl.get_attribute("rel") == "noopener noreferrer" and nl.get_attribute("target") == "_blank", f"[{name}] 진안신문 target/rel")
+            t.ok(page.locator("#newsLink").count() == 0, f"[{name}] 진안신문 링크 없음")
             t.ok(page.locator("#installBar").is_visible(), f"[{name}] 홈 화면에 추가 바 보임")
             t.ok(overflow(page) <= 0, f"[{name}] 가로 넘침 0px ({overflow(page)})")
             t.ok(not errors, f"[{name}] 콘솔 오류 0 ({errors[:2]})")
@@ -242,6 +249,8 @@ def main():
                 t.ok(page.locator("#installBar").evaluate("e => e.closest('.hero') !== null"), "[desktop] 설치 버튼 헤더 배치")
             page.wait_for_timeout(200)
             shot(page, shotname)
+            if name == "mobile":
+                shot(page, "live_butter_mobile_reordered.png")
             # 설치 시트 매트릭스 1종(라이브)
             page.locator("#installBtn").click()
             page.wait_for_selector("#installGuide:not([hidden])")
