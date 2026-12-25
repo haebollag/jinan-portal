@@ -17,7 +17,7 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v4 등록·활성·assets 캐시, 헤더 로고 이미지 타일
+  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v5 등록·활성·assets 캐시, 헤더 로고 이미지 타일
 """
 import functools
 import json
@@ -640,7 +640,7 @@ def main():
         ctx.close()
 
         # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v4)")
+        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v5)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
                     "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png", "/sw.js", "/apps.json",
