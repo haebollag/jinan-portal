@@ -2,8 +2,8 @@
 
 진안 생활에 필요한 웹앱 5개를 한곳에 모은 **버튼형 생활 포털**입니다. 순수 정적 사이트(외부 API 호출 0, 개인정보 수집 0, 비용 0원).
 
-- 라이브: <https://jin-an.kr>
-- 호스팅: Azure Static Web Apps `jinan-portal` (Free, centralus) · GitHub `haebollag/jinan-portal` (`main`)
+- 라이브: <https://jin-an.kr> (HTTP 200 · TLS `CN=jin-an.kr`, DigiCert GeoTrust TLS RSA CA G1, 2026-12-25 ~ 2027-06-25 · Azure 도메인 만료 2027-06-26 08:59:59 UTC)
+- 호스팅: Azure Static Web Apps `jinan-portal` (Free, centralus, `jinan-portal-rg`, 기본 주소 <https://gentle-grass-02d22b710.6.azurestaticapps.net>, stableInboundIP `172.168.218.80`) · GitHub `haebollag/jinan-portal` (`main`)
 - 디자인: A안 화이트 미니멀 (`#F7F8FA` / `#FFFFFF` / `#191F28`, 다크모드 자동) — 진안 달력·진안 구인·지원·진안 현안 추적과 패밀리 룩
 
 ## 수록 앱 5개 (`apps.json`)
@@ -72,10 +72,23 @@ LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu python3 test/
 python3 test/verify_live.py
 ```
 
-- 로컬: `test/local_run.log` — 모바일 390×844 라이트/다크, PC 1280×800, 5개 링크, 금지 문구 0, 픽앤고 표기, 설치 매트릭스, 가로 넘침 0px, 콘솔 오류 0
-- 라이브: `test/live_run.log` — `https://jin-an.kr` HTTP 200·유효 TLS·`index.html` sha256 일치, manifest/sw/아이콘 200, 기존 서브도메인 5곳 200 유지
+- 로컬: `test/local_run.log` — **189 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 5개 링크, 금지 문구 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0
+- 라이브: `test/live_run.log` — **101 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json` sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지
+- 증거 스크린샷(라이브): `preview/live_portal_mobile.png`, `live_portal_mobile_dark.png`, `live_portal_desktop.png`, `live_portal_install_sheet.png`
 
 ## 배포
 
-`main` 에 푸시하면 Azure Static Web Apps GitHub Action(`azure-static-web-apps-*.yml`)이 자동 배포합니다.
-도메인: 가비아 DNS `jin-an.kr` 의 apex(`@`)만 Azure Static Web Apps 에 연결되어 있고, 기존 `bus`·`pay`·`calendar`·`apply`·`issue` CNAME 레코드는 건드리지 않습니다.
+`main` 에 푸시하면 Azure Static Web Apps GitHub Action(`azure-static-web-apps-gentle-grass-02d22b710.yml`)이 자동 배포합니다.
+
+## 도메인 (가비아 DNS `jin-an.kr`)
+
+기존 서브도메인 `bus`·`pay`·`calendar`·`apply`·`issue` CNAME 5개는 건드리지 않았고, apex(`@`)에만 3개를 추가했습니다.
+
+| 타입 | 호스트 | 값 | 용도 |
+|---|---|---|---|
+| TXT | `@` | `_905ymh2uzbzr9dxuuesz1986r9x4k7r` | Azure 도메인 소유권 검증 토큰 |
+| CNAME | `@` | `gentle-grass-02d22b710.6.azurestaticapps.net.` | 트래픽 레코드 (Azure 포털 "확인됨") |
+| A | `@` | `172.168.218.80` | SWA `stableInboundIP` (지역 직접 호스트) |
+
+- 왜 CNAME `@` 까지인가: Azure Static Web Apps 포털은 2025년 10월경부터 apex 도메인에 **A 레코드를 트래픽 레코드로 받지 않습니다**("A records aren't supported on this Static Web App resource", Azure/static-web-apps#1703). 가비아 DNS는 `@` 호스트 CNAME 을 허용하므로, TXT 검증 + CNAME `@`(기본 주소) + A `@`(stableInboundIP)를 함께 두어 Azure 검증과 실제 라우팅을 모두 통과시키고 있습니다. 이 3개는 임의로 삭제하면 안 됩니다.
+- `www.jin-an.kr` 은 만들지 않았습니다(선택 사항).

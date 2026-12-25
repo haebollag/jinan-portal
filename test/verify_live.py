@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+"""진안군 생활 포털 라이브 검증 — https://jin-an.kr
+
+  1. TLS 인증서 CN/SAN/유효기간 · http→https 리다이렉트 · HTTP 200 · 보안 헤더
+  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image 200 · 로컬과 sha256 일치
+  3. DNS: apex A = SWA stableInboundIP(172.168.218.80) · apex TXT 검증 코드 ·
+     기존 서브도메인 5곳(bus·pay·calendar·apply·issue) CNAME 불변 + HTTP 200
+  4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 5개 카드·색·링크·설치 바·넘침 0·콘솔 오류 0
+  5. 증거 스크린샷: preview/live_portal_mobile.png · live_portal_mobile_dark.png · live_portal_desktop.png
+"""
+import hashlib
+import json
+import os
+import socket
+import ssl
+import subprocess
+import sys
+
+from playwright.sync_api import sync_playwright
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PREVIEW = os.path.join(ROOT, "preview")
+os.makedirs(PREVIEW, exist_ok=True)
+BASE = "https://jin-an.kr"
+HOST = "jin-an.kr"
+SWA_IP = "172.168.218.80"
+SWA_DEFAULT = "gentle-grass-02d22b710.6.azurestaticapps.net"
+EXPECTED_CNAMES = {
+    "bus": "jolly-plant-05e926610.8.azurestaticapps.net.",
+    "pay": "purple-plant-0ad0c3910.4.azurestaticapps.net.",
+    "calendar": "purple-wave-04f9e2f10.5.azurestaticapps.net.",
+    "apply": "brave-coast-0583aa910.8.azurestaticapps.net.",
+    "issue": "purple-coast-0efc7dc10.3.azurestaticapps.net.",
+}
+EXPECTED_APPS = [
+    ("bus", "진안 버스", "https://bus.jin-an.kr"),
+    ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
+    ("calendar", "진안 달력", "https://calendar.jin-an.kr"),
+    ("apply", "진안 구인·지원", "https://apply.jin-an.kr"),
+    ("issue", "진안 현안 추적", "https://issue.jin-an.kr"),
+]
+
+
+class T:
+    def __init__(self):
+        self.passed = 0
+        self.failed = 0
+        self.fails = []
+
+    def ok(self, cond, msg):
+        if cond:
+            self.passed += 1
+        else:
+            self.failed += 1
+            self.fails.append(msg)
+            print("  FAIL:", msg)
+
+
+t = T()
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def curl(url, extra=None):
+    cmd = ["curl", "-s", "-m", "25", "-o", "-", "-w", "\n__HTTP__%{http_code} %{content_type} %{size_download}", url]
+    if extra:
+        cmd[1:1] = extra
+    r = subprocess.run(cmd, capture_output=True)
+    out = r.stdout
+    i = out.rfind(b"\n__HTTP__")
+    head = out[i + 9:].decode().split(" ") if i >= 0 else ["000", "", "0"]
+    return head[0], head[1] if len(head) > 1 else "", out[:i] if i >= 0 else out
+
+
+def curl_headers(url, extra=None):
+    cmd = ["curl", "-s", "-I", "-m", "25", url]
+    if extra:
+        cmd[1:1] = extra
+    return subprocess.run(cmd, capture_output=True, text=True).stdout
+
+
+def doh(name, rtype):
+    """Google·Cloudflare 두 DoH 에 물어 답을 합칩니다(전환 직후 캐시 상태 차이 대비)."""
+    out = []
+    code, _, body = curl(f"https://dns.google/resolve?name={name}&type={rtype}")
+    try:
+        out += json.loads(body.decode("utf-8")).get("Answer", [])
+    except Exception:
+        pass
+    code, _, body = curl(f"https://cloudflare-dns.com/dns-query?name={name}&type={rtype}", ["-H", "accept: application/dns-json"])
+    try:
+        out += json.loads(body.decode("utf-8")).get("Answer", [])
+    except Exception:
+        pass
+    return out
+
+
+def cert_info():
+    ctx = ssl.create_default_context()
+    with socket.create_connection((HOST, 443), timeout=20) as sock:
+        with ctx.wrap_socket(sock, server_hostname=HOST) as ss:
+            c = ss.getpeercert()
+    cn = dict(x[0] for x in c["subject"]).get("commonName")
+    san = [v for k, v in c.get("subjectAltName", ()) if k == "DNS"]
+    return cn, san, c.get("notBefore"), c.get("notAfter"), c.get("issuer")
+
+
+def overflow(page):
+    return page.evaluate("() => document.scrollingElement.scrollWidth - window.innerWidth")
+
+
+def shot(page, name):
+    page.screenshot(path=os.path.join(PREVIEW, name))
+
+
+def main():
+    print("== 1. TLS · HTTP")
+    try:
+        cn, san, nb, na, issuer = cert_info()
+        t.ok(cn == HOST or HOST in san, f"TLS 인증서 CN/SAN에 {HOST} ({cn} / {san})")
+        t.ok(True, f"인증서 유효기간 {nb} ~ {na}")
+        isu = dict(x[0] for x in issuer) if issuer else {}
+        print(f"   cert CN={cn} SAN={san} 유효 {nb}~{na} / 발급 {isu.get('organizationName')} {isu.get('commonName')}")
+    except Exception as e:
+        t.ok(False, f"TLS 오류: {e}")
+
+    code, ctype, body = curl(BASE + "/")
+    t.ok(code == "200", f"GET https://jin-an.kr/ → 200 ({code})")
+    t.ok("text/html" in ctype, f"content-type text/html ({ctype})")
+    h = curl_headers(BASE + "/").lower()
+    t.ok("strict-transport-security" in h, "HSTS 헤더")
+    t.ok("content-security-policy" in h, "CSP 헤더")
+    t.ok("x-content-type-options: nosniff" in h, "nosniff")
+    t.ok("x-frame-options: deny" in h, "X-Frame-Options DENY")
+    t.ok("no-cache" in h, "index no-cache")
+    rh = curl_headers("http://" + HOST + "/").lower()
+    t.ok(" 301" in rh or " 302" in rh or " 308" in rh or "location: https://" in rh, "http → https 리다이렉트")
+    t.ok("location: https://jin-an.kr" in rh, f"리다이렉트 대상 https://jin-an.kr ({rh.splitlines()[0] if rh else ''})")
+
+    print("== 2. 정적 자산 · sha256")
+    local_index = open(os.path.join(ROOT, "index.html"), "rb").read()
+    local_apps = open(os.path.join(ROOT, "apps.json"), "rb").read()
+    c2, _, b2 = curl(BASE + "/index.html")
+    t.ok(c2 == "200", f"/index.html 200 ({c2})")
+    t.ok(sha(b2) == sha(local_index), "index.html 라이브 = 로컬 sha256")
+    c3, ct3, b3 = curl(BASE + "/apps.json")
+    t.ok(c3 == "200", f"/apps.json 200 ({c3})")
+    t.ok(sha(b3) == sha(local_apps), "apps.json 라이브 = 로컬 sha256")
+    ah = curl_headers(BASE + "/apps.json").lower()
+    t.ok("no-store" in ah, "apps.json no-store")
+    for pth in ["/manifest.json", "/sw.js", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
+                "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png"]:
+        cc, _, bb = curl(BASE + pth)
+        t.ok(cc == "200" and len(bb) > 0, f"{pth} 200 ({cc}, {len(bb)}B)")
+    mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
+    t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
+
+    print("== 3. DNS (apex CNAME·A·TXT · 기존 서브도메인 5곳 불변)")
+    a = doh(HOST, "A")
+    a_vals = [x["data"] for x in a if x.get("type") == 1]
+    t.ok(SWA_IP in a_vals, f"apex A → {SWA_IP} ({a_vals})")
+    cn = doh(HOST, "CNAME")
+    cn_vals = [x["data"] for x in cn if x.get("type") == 5]
+    t.ok(cn_vals and cn_vals[0].rstrip(".") == SWA_DEFAULT, f"apex CNAME → {SWA_DEFAULT} ({cn_vals})")
+    tx = doh(HOST, "TXT")
+    tx_vals = [x["data"].strip('"') for x in tx if x.get("type") == 16]
+    t.ok(any(v.startswith("_") for v in tx_vals), f"apex TXT 검증 코드 ({tx_vals})")
+    for sub, want in EXPECTED_CNAMES.items():
+        d = doh(f"{sub}.jin-an.kr", "CNAME")
+        vals = [x["data"] for x in d if x.get("type") == 5]
+        t.ok(vals and vals[0].rstrip(".") + "." == want, f"{sub}.jin-an.kr CNAME 불변 ({vals})")
+        sc, _, sb = curl(f"https://{sub}.jin-an.kr/")
+        t.ok(sc in ("200", "301", "302"), f"https://{sub}.jin-an.kr/ → {sc} ({len(sb)}B)")
+    dh = curl_headers("https://" + SWA_DEFAULT + "/").lower()
+    t.ok(" 200" in dh.splitlines()[0] if dh else False, f"기본 주소 {SWA_DEFAULT} 200")
+
+    print("== 4. 라이브 Playwright (390×844 라이트/다크 · 1280×800)")
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=True)
+        for name, w, hgt, scheme, shotname in [
+            ("mobile", 390, 844, "light", "live_portal_mobile.png"),
+            ("mobile_dark", 390, 844, "dark", "live_portal_mobile_dark.png"),
+            ("desktop", 1280, 800, "light", "live_portal_desktop.png"),
+        ]:
+            ctx = browser.new_context(viewport={"width": w, "height": hgt}, color_scheme=scheme,
+                                      device_scale_factor=2 if w < 500 else 1, service_workers="block")
+            page = ctx.new_page()
+            errors = []
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(BASE + "/", wait_until="networkidle")
+            page.wait_for_selector(".app", timeout=12000)
+            page.wait_for_timeout(400)
+            t.ok(page.locator(".app").count() == 5, f"[{name}] 카드 5장")
+            for aid, nm, url in EXPECTED_APPS:
+                card = page.locator(f'.app[data-app="{aid}"]')
+                t.ok(card.count() == 1 and card.get_attribute("href") == url, f"[{name}] {aid} href {url}")
+                t.ok(nm in card.inner_text(), f"[{name}] {aid} 이름")
+            t.ok("픽앤고 님 제작 · 허락 받아 연결" in page.inner_text(".app[data-app=\"pay\"]"), f"[{name}] 픽앤고 표기")
+            t.ok("진안읍 사용 불가" not in page.inner_text("body"), f"[{name}] 금지 문구 없음")
+            t.ok(page.locator("footer").inner_text().strip() == "지역청년문화 사회적협동조합 해볼락", f"[{name}] 푸터")
+            nl = page.locator("#newsLink")
+            t.ok(nl.is_visible() and " ".join(nl.inner_text().split()) == "진안신문 바로가기 ↗", f"[{name}] 진안신문 링크")
+            t.ok(nl.get_attribute("rel") == "noopener noreferrer" and nl.get_attribute("target") == "_blank", f"[{name}] 진안신문 target/rel")
+            t.ok(page.locator("#installBar").is_visible(), f"[{name}] 홈 화면에 추가 바 보임")
+            t.ok(overflow(page) <= 0, f"[{name}] 가로 넘침 0px ({overflow(page)})")
+            t.ok(not errors, f"[{name}] 콘솔 오류 0 ({errors[:2]})")
+            if scheme == "dark":
+                t.ok(page.evaluate("() => getComputedStyle(document.body).backgroundColor") == "rgb(16, 18, 22)", "[dark] 배경 #101216")
+            if w == 1280:
+                t.ok(page.locator("#installBar").evaluate("e => e.closest('.hero') !== null"), "[desktop] 설치 버튼 헤더 배치")
+            page.wait_for_timeout(200)
+            shot(page, shotname)
+            # 설치 시트 매트릭스 1종(라이브)
+            page.locator("#installBtn").click()
+            page.wait_for_selector("#installGuide:not([hidden])")
+            page.wait_for_timeout(350)
+            t.ok(page.locator("#installGuide .ig-steps li").count() == 2, f"[{name}] 안내 시트 2컷")
+            if name == "mobile":
+                shot(page, "live_portal_install_sheet.png")
+            ctx.close()
+        browser.close()
+
+    print(f"\n결과: {t.passed} PASS / {t.failed} FAIL")
+    if t.failed:
+        for f in t.fails:
+            print(" -", f)
+    with open(os.path.join(ROOT, "test", "live_run.log"), "w", encoding="utf-8") as fh:
+        fh.write(f"{t.passed} PASS / {t.failed} FAIL\n")
+        for f in t.fails:
+            fh.write("FAIL: " + f + "\n")
+    return 0 if t.failed == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
