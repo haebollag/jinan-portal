@@ -90,7 +90,8 @@ python3 test/verify_live.py
 ```
 
 - 로컬: `test/local_run.log` — **337 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v3 캐시
-- 라이브: `test/live_run.log` — **167 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지
+- 라이브: `test/live_run.log` — **176 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지
+- 변경 기록(2026-12-26): 카드 순서를 `진안 버스 → 진안 달력 → 진안 구인·지원 → 진안 현안 추적 → 빠망아 도와줘!`로 변경, 하단 뉴스 링크 영역 삭제, sw 캐시 v3 · feat `7bcef87` · 라이브 176 PASS
 - 증거 스크린샷(라이브): `preview/live_butter_mobile.png`, `live_butter_mobile_reordered.png`, `live_butter_mobile_dark.png`, `live_butter_desktop.png`, `live_butter_install_sheet.png`, `preview/crop_check.png`
 
 ## 배포
