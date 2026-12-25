@@ -2,12 +2,13 @@
 """진안군 생활 포털 라이브 검증 — https://jin-an.kr
 
   1. TLS 인증서 CN/SAN/유효기간 · http→https 리다이렉트 · HTTP 200 · 보안 헤더
-  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image·클레이 에셋 6종 200 · 로컬과 sha256 일치
+  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image·클레이 에셋 6종+로고 200 · 로컬과 sha256 일치
+     + 헤더 로고 타일(logo-portal.webp) · PWA 아이콘 5종(192/512/maskable/apple/favicon) 실제 치수·maskable 12% 여백
   3. DNS: apex A = SWA stableInboundIP(172.168.218.80) · apex TXT 검증 코드 ·
      기존 서브도메인 5곳(bus·pay·calendar·apply·issue) CNAME 불변 + HTTP 200
   4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 버터 크림 배경·클레이 배너 이음새·아이콘 5종·
      카드·색·링크·설치 바·넘침 0·콘솔 오류 0
-  5. 증거 스크린샷: preview/live_butter_mobile.png · live_butter_mobile_dark.png · live_butter_desktop.png
+  5. 증거 스크린샷: preview/live_butter_mobile.png · live_portal_new_logo_mobile.png · live_butter_mobile_dark.png · live_butter_desktop.png
 """
 import hashlib
 import json
@@ -40,9 +41,10 @@ EXPECTED_APPS = [
     ("issue", "진안 현안 추적", "https://issue.jin-an.kr"),
     ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
 ]
-CLAY_ASSETS = ["/assets/hero-jinan-clay.webp", "/assets/icon-bus.webp", "/assets/icon-pay.webp",
+CLAY_ASSETS = ["/assets/hero-jinan-clay.webp", "/assets/logo-portal.webp", "/assets/icon-bus.webp", "/assets/icon-pay.webp",
                "/assets/icon-calendar.webp", "/assets/icon-apply.webp", "/assets/icon-issue.webp"]
 BUTTER = "#F6F2E6"
+BUTTER_RGB = (246, 242, 230)
 
 
 class T:
@@ -164,10 +166,40 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v3" in swl, "sw.js 캐시 버전 v3")
+    t.ok("jinan-portal-v4" in swl and "jinan-portal-v3" not in swl, "sw.js 캐시 버전 v4")
+    t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
     t.ok(mf.get("theme_color") == BUTTER, f"manifest theme_color {BUTTER} ({mf.get('theme_color')})")
+
+    # 헤더 로고·PWA 아이콘 — 라이브 실제 파일 검사
+    from io import BytesIO
+    from PIL import Image
+    lcode, _, lbody = curl(BASE + "/assets/logo-portal.webp")
+    lim = Image.open(BytesIO(lbody)).convert("RGB")
+    t.ok(lcode == "200" and lim.size == (256, 256), f"라이브 logo-portal.webp 256×256 ({lim.size})")
+    lpx = list(lim.crop((230, 226, 256, 256)).getdata())
+    wmdev = max(max(abs(p[k] - BUTTER_RGB[k]) for k in range(3)) for p in lpx)
+    t.ok(wmdev <= 5, f"라이브 로고 오른쪽 아래 워터마크 자리 잔여 0 (최대 편차 {wmdev})")
+    for fn, sz, opaque in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
+                           ("icon-maskable-512.png", 512, True), ("apple-touch-icon.png", 180, True),
+                           ("favicon-32.png", 32, False)]:
+        ic_code, _, ic_body = curl(BASE + "/" + fn)
+        ic = Image.open(BytesIO(ic_body))
+        t.ok(ic_code == "200" and ic.size == (sz, sz) and ic.format == "PNG", f"라이브 {fn} {sz}×{sz} PNG ({ic.size})")
+        if not opaque:
+            t.ok(ic.convert("RGBA").getpixel((0, 0))[3] == 0, f"라이브 {fn} 라운드 모서리")
+        else:
+            t.ok(ic.convert("RGBA").getpixel((0, 0))[3] == 255, f"라이브 {fn} 불투명 풀블리드")
+    mk = Image.open(BytesIO(curl(BASE + "/icon-maskable-512.png")[2])).convert("RGB")
+    t.ok(all(max(abs(mk.getpixel(xy)[k] - BUTTER_RGB[k]) for k in range(3)) <= 2
+             for xy in [(8, 256), (256, 8), (503, 256), (256, 503)]), "라이브 maskable 사방 12% 버터 크림 여백")
+    import numpy as _np
+    ma = _np.asarray(mk).astype(int)
+    yy, xx = _np.mgrid[0:512, 0:512]
+    devm = _np.abs(ma - _np.array(BUTTER_RGB)).max(axis=2)
+    rrm = _np.sqrt((xx - 255.5) ** 2 + (yy - 255.5) ** 2)
+    t.ok(float(rrm[devm > 40].max()) <= 512 * 0.40, f"라이브 maskable 내용 원형 세이프 존 안 ({rrm[devm > 40].max():.1f})")
 
     print("== 3. DNS (apex CNAME·A·TXT · 기존 서브도메인 5곳 불변)")
     a = doh(HOST, "A")
@@ -223,6 +255,20 @@ def main():
                 t.ok(b0["width"] > b1["width"] * 1.6, "[desktop] 첫 카드 전체 폭 유지")
                 t.ok(abs(page.locator(".app").nth(3).bounding_box()["y"] - page.locator(".app").nth(4).bounding_box()["y"]) < 2, "[desktop] 4·5번째 카드 같은 줄")
             t.ok(page.locator("#newsLink").count() == 0 and "진안신문" not in page.inner_text("body"), f"[{name}] 진안신문 링크 없음")
+            # 헤더 로고 타일 — logo-portal.webp 라운드 쿠션 타일
+            lg = page.locator(".logo img")
+            t.ok(lg.count() == 1 and lg.get_attribute("src") == "/assets/logo-portal.webp", f"[{name}] 헤더 로고 img")
+            t.ok(page.locator(".logo svg").count() == 0, f"[{name}] 헤더 기본 점박이 SVG 없음")
+            t.ok(lg.is_visible(), f"[{name}] 헤더 로고 보임")
+            lgst = lg.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
+            t.ok(lgst == [256, 256, True], f"[{name}] 헤더 로고 로드 256×256 ({lgst})")
+            lgb = page.locator(".logo").bounding_box()
+            want_l = 50 if w == 1280 else 44
+            t.ok(lgb and abs(lgb["width"] - want_l) <= 0.5 and abs(lgb["height"] - want_l) <= 0.5, f"[{name}] 헤더 로고 타일 {want_l}×{want_l} ({lgb})")
+            t.ok(page.locator(".logo").evaluate("e => getComputedStyle(e).borderRadius") in ("15px", "17px") and page.locator(".logo").evaluate("e => getComputedStyle(e).overflow") == "hidden", f"[{name}] 헤더 로고 라운드 타일·overflow hidden")
+            t.ok(lg.evaluate("e => getComputedStyle(e).objectFit") == "cover", f"[{name}] 헤더 로고 cover")
+            if scheme == "dark":
+                t.ok("brightness(0.88)" in lg.evaluate("e => getComputedStyle(e).filter"), f"[{name}] 다크 로고 brightness(.88)")
             hb = page.locator("#heroBanner")
             hst = hb.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
             t.ok(hst == [2048, 410, True], f"[{name}] 클레이 배너 로드 2048×410 ({hst})")
@@ -251,6 +297,7 @@ def main():
             shot(page, shotname)
             if name == "mobile":
                 shot(page, "live_butter_mobile_reordered.png")
+                shot(page, "live_portal_new_logo_mobile.png")
             # 설치 시트 매트릭스 1종(라이브)
             page.locator("#installBtn").click()
             page.wait_for_selector("#installGuide:not([hidden])")

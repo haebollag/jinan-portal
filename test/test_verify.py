@@ -4,7 +4,9 @@
 검증 항목
   1. apps.json 데이터 — 수록 앱 5개, 이름·설명·URL·클레이 아이콘 img, 빠망아 도와줘! 원 제작자 표기,
      금지 문구('진안읍 사용 불가'·'진안읍') 0건, 진안신문 링크 0건(삭제), 푸터 문구, OG 메타, 종이 노이즈/그레인 없음
-  2. 클레이 에셋 — hero-jinan-clay.webp 2048×410 · 아이콘 5종 256×256 · og-image.png 1200×630
+  2. 클레이 에셋 — hero-jinan-clay.webp 2048×410 · 아이콘 5종 256×256 · og-image.png 1200×630 ·
+     로고 logo-portal.webp 256×256(워터마크 자리 잔여 0) · PWA 아이콘 5종(192/512/maskable 512/apple 180/favicon 32)
+     — maskable 사방 12% 버터 크림 여백 + 원형 세이프존(반지름 204.8) 안
   3. 모바일 390×844 라이트 — 버터 크림 배경(#F6F2E6), 배너 이음새(이미지 상단 픽셀 ≈ 배경색)·
      배너 전체 표시(잘림 0), 5개 카드(클레이 아이콘·href·색·노트)·스태거 모션·눌림 scale(.98)·
      첫 화면 안·가로 넘침 0px·콘솔 오류 0
@@ -15,7 +17,7 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v3 등록·활성·assets 캐시
+  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v4 등록·활성·assets 캐시, 헤더 로고 이미지 타일
 """
 import functools
 import json
@@ -193,7 +195,12 @@ def main():
     t.ok("prefers-reduced-motion" in html_raw and "animation:none" in html_raw, "prefers-reduced-motion 존중")
     t.ok("calc(70ms + var(--i, 0) * 60ms)" in html_raw, "카드별 스태거 지연(--i)")
     t.ok('id="heroBanner"' in html_raw and HERO in html_raw, "배너 img hero-jinan-clay.webp")
+    t.ok('/assets/logo-portal.webp' in html_raw and 'class="logo"' in html_raw, "헤더 로고 img logo-portal.webp")
+    t.ok('<div class="logo" aria-hidden="true">\n      <img src="/assets/logo-portal.webp"' in html_raw, "헤더 로고 타일 = 라운드 쿠션 img")
+    t.ok('.logo svg' not in html_raw and 'class="dot"' not in html_raw, "헤더 기본 점박이 SVG 제거")
+    t.ok('.logo img{display:block; width:100%; height:100%; object-fit:cover' in html_raw, "로고 img cover 스타일")
     t.ok("/assets/hero-jinan-clay.webp" in open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read(), "sw.js SHELL에 배너 포함")
+    t.ok("/assets/logo-portal.webp" in open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read(), "sw.js SHELL에 로고 포함")
 
     print("== 1b. 클레이 에셋 파일 (Pillow)")
     hp = os.path.join(ROOT, HERO.lstrip("/"))
@@ -218,6 +225,62 @@ def main():
     t.ok(o0 == hexrgb(BUTTER), f"og 모서리 색 버터 크림 ({o0})")
     cc = os.path.join(PREVIEW, "crop_check.png")
     t.ok(os.path.exists(cc), "preview/crop_check.png 존재")
+    cc2 = os.path.join(PREVIEW, "portal_logos_crop_check.png")
+    t.ok(os.path.exists(cc2) and os.path.getsize(cc2) > 20_000, "preview/portal_logos_crop_check.png 두 아이콘 크롭 비교 시트")
+
+    print("== 1c. 포털 로고·PWA 아이콘 (2:1 원본 오른쪽 절반, 워터마크 잔여 0)")
+    butter_rgb = hexrgb(BUTTER)
+    lp = os.path.join(ROOT, "assets", "logo-portal.webp")
+    li = Image.open(lp)
+    t.ok(li.size == (256, 256) and li.format == "WEBP", f"로고 logo-portal.webp 256×256 WebP ({li.size}, {li.format})")
+    t.ok(os.path.getsize(lp) < 40_000, f"로고 경량 ({os.path.getsize(lp)}B)")
+    lrgb = li.convert("RGB")
+    # 워터마크 잔여 0 — 별이 있던 오른쪽 아래 모서리(230~256, 226~256)가 여백 크림과 사실상 같음
+    wmpx = list(lrgb.crop((230, 226, 256, 256)).getdata())
+    wmdev = max(max(abs(p[k] - butter_rgb[k]) for k in range(3)) for p in wmpx)
+    t.ok(wmdev <= 5, f"로고 오른쪽 아래 제미나이 별 자리 잔여 0 (최대 편차 {wmdev})")
+    # 다른 여백 모서리와 같은 수준(차이 3 이내) — 클린업 자국 없음
+    tlpx = list(lrgb.crop((0, 0, 26, 26)).getdata())
+    tldev = max(max(abs(p[k] - butter_rgb[k]) for k in range(3)) for p in tlpx)
+    t.ok(abs(wmdev - tldev) <= 3, f"클린업 모서리 편차({wmdev}) ≈ 왼쪽 위 여백 편차({tldev})")
+    # 오른쪽 절반(마이산 마을집) — 초록 산 + 테라코타 지붕, 중앙은 배경이 아님
+    lp256 = list(lrgb.getdata())
+    green = sum(1 for p in lp256 if p[1] > p[0] + 8 and p[1] > p[2] + 8) / len(lp256)
+    terra = sum(1 for p in lp256 if p[0] > p[1] + 30 and p[1] > p[2] + 10) / len(lp256)
+    t.ok(green > 0.18 and terra > 0.015, f"로고 = 마이산 마을집(초록 {green:.2f} · 테라코타 {terra:.3f})")
+    cpx = lrgb.getpixel((128, 128))
+    t.ok(max(abs(cpx[k] - butter_rgb[k]) for k in range(3)) > 30, f"로고 중앙에 오브젝트 ({cpx})")
+    # 배경 평탄화 — 네 모서리 모두 버터 크림 #F6F2E6
+    for name, xy in [("TL", (3, 3)), ("TR", (252, 3)), ("BL", (3, 252))]:
+        c = lrgb.getpixel(xy)
+        t.ok(max(abs(c[k] - butter_rgb[k]) for k in range(3)) <= 5, f"로고 {name} 여백 = #F6F2E6 ({c})")
+
+    for fn, sz, opaque in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
+                           ("icon-maskable-512.png", 512, True), ("apple-touch-icon.png", 180, True),
+                           ("favicon-32.png", 32, False)]:
+        ip = os.path.join(ROOT, fn)
+        ic = Image.open(ip)
+        t.ok(ic.size == (sz, sz) and ic.format == "PNG", f"PWA 아이콘 {fn} {sz}×{sz} PNG ({ic.size}, {ic.format})")
+        ia = ic.convert("RGBA")
+        if opaque:
+            t.ok(ia.getpixel((0, 0))[3] == 255 and ia.getpixel((sz - 1, sz - 1))[3] == 255, f"{fn} 불투명 풀블리드")
+        else:
+            t.ok(ia.getpixel((0, 0))[3] == 0 and ia.getpixel((sz // 2, sz // 2))[3] == 255, f"{fn} 라운드(모서리 투명·가운데 불투명)")
+        # 예전 다크 점박이 타일이 아니라 새 클레이 사진 — 위 가장자리 가운데가 버터 크림 여백
+        top = ia.convert("RGB").getpixel((sz // 2, max(1, sz // 40)))
+        t.ok(max(abs(top[k] - butter_rgb[k]) for k in range(3)) <= 8, f"{fn} 위 여백 버터 크림 ({top})")
+        ctr = ia.convert("RGB").getpixel((sz // 2, sz // 2))
+        t.ok(max(abs(ctr[k] - butter_rgb[k]) for k in range(3)) > 25, f"{fn} 가운데 오브젝트 ({ctr})")
+    mk = Image.open(os.path.join(ROOT, "icon-maskable-512.png")).convert("RGB")
+    t.ok(all(max(abs(mk.getpixel(xy)[k] - butter_rgb[k]) for k in range(3)) <= 2
+             for xy in [(8, 256), (256, 8), (503, 256), (256, 503), (60, 256), (256, 60)]),
+         "maskable 사방 12% 여백 = 버터 크림 #F6F2E6")
+    import numpy as _np
+    ma = _np.asarray(mk).astype(int)
+    yy, xx = _np.mgrid[0:512, 0:512]
+    devm = _np.abs(ma - _np.array(butter_rgb)).max(axis=2)
+    rrm = _np.sqrt((xx - 255.5) ** 2 + (yy - 255.5) ** 2)
+    t.ok(float(rrm[devm > 40].max()) <= 512 * 0.40, f"maskable 내용이 원형 세이프 존(반지름 204.8) 안 ({rrm[devm > 40].max():.1f})")
 
     srv = serve()
     with sync_playwright() as pw:
@@ -233,6 +296,22 @@ def main():
         t.ok("진안군 생활 포털" in page.locator(".hero h1").inner_text(), "헤더 제목 '진안군 생활 포털'")
         t.ok("진안 생활 도구를 한곳에 모았어요" in page.locator(".hero .sub").inner_text(), "헤더 부제")
         t.ok(page.locator("#appCount").inner_text().strip() == "생활 도구 5개", f"개수 칩 ({page.locator('#appCount').inner_text()!r})")
+
+        # 헤더 로고 타일 — logo-portal.webp 라운드 쿠션 타일
+        lg = page.locator(".logo img")
+        t.ok(lg.count() == 1 and lg.get_attribute("src") == "/assets/logo-portal.webp", "헤더 로고 이미지 logo-portal.webp")
+        t.ok(page.locator(".logo svg").count() == 0, "헤더 기본 점박이 SVG 제거")
+        t.ok(page.locator(".logo").is_visible(), "헤더 로고 타일 보임")
+        lst = lg.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
+        t.ok(lst == [256, 256, True], f"헤더 로고 로드 256×256 ({lst})")
+        lb = page.locator(".logo").bounding_box()
+        t.ok(lb and abs(lb["width"] - 44) <= 0.5 and abs(lb["height"] - 44) <= 0.5, f"헤더 로고 타일 모바일 44×44 ({lb})")
+        lcs = page.locator(".logo").evaluate("e => { const s = getComputedStyle(e); return [s.borderRadius, s.overflow, s.backgroundImage]; }")
+        t.ok(lcs[0] == "15px" and lcs[1] == "hidden", f"헤더 로고 타일 라운드 15px·overflow hidden ({lcs})")
+        t.ok(lg.evaluate("e => getComputedStyle(e).objectFit") == "cover", "헤더 로고 object-fit cover")
+        t.ok(lg.evaluate("e => getComputedStyle(e).filter") == "none", "라이트 모드 로고 필터 없음")
+        t.ok(lg.evaluate("e => Math.round(e.getBoundingClientRect().width)") == 44, "헤더 로고 이미지가 타일을 꽉 채움(44px)")
+        t.ok(lb["y"] >= 0 and lb["y"] + lb["height"] <= 260, f"헤더 로고가 첫 화면 상단에 위치 ({round(lb['y'])})")
 
         # 배너
         hero = page.locator("#heroBanner")
@@ -369,6 +448,8 @@ def main():
         t.ok("brightness(0.88)" in dfilt and "contrast(1.03)" in dfilt, f"다크 배너 filter ({dfilt})")
         t.ok(page.evaluate("() => getComputedStyle(document.body).backgroundImage") == "none", "다크 배경 단색")
         t.ok(page.locator(".hero h1").evaluate("e => getComputedStyle(e).color") == "rgb(244, 238, 227)", "다크 잉크 #F4EEE3")
+        t.ok("brightness(0.88)" in page.locator(".logo img").evaluate("e => getComputedStyle(e).filter"), f"다크 로고 filter ({page.locator('.logo img').evaluate('e => getComputedStyle(e).filter')})")
+        t.ok(page.locator(".logo img").evaluate("e => getComputedStyle(e).filter") == page.locator("#heroBanner").evaluate("e => getComputedStyle(e).filter"), "다크 로고 = 배너와 같은 brightness 필터")
         for aid, name, desc, url, img, col, tint, cdk, tdk, sym in EXPECTED:
             ico = page.locator(f'.app[data-app="{aid}"] .app-ico')
             t.ok(ico.evaluate("e => getComputedStyle(e).backgroundColor") == tdk, f"[{aid}] 아이콘 타일 (다크) {tdk}")
@@ -401,6 +482,10 @@ def main():
         t.ok(page.locator("#installBtn").is_visible(), "PC: 홈 화면에 추가 버튼 보임")
         t.ok(page.locator("#installBar").evaluate("e => e.closest('.hero') !== null"), "PC: 설치 버튼 헤더에 배치")
         t.ok(page.locator(".app-ico img").first.evaluate("e => Math.round(e.getBoundingClientRect().width)") == 64, "PC 첫 카드 아이콘 64px")
+        plb = page.locator(".logo").bounding_box()
+        t.ok(plb and abs(plb["width"] - 50) <= 0.5 and abs(plb["height"] - 50) <= 0.5, f"PC 헤더 로고 50×50 ({plb})")
+        t.ok(page.locator(".logo").evaluate("e => getComputedStyle(e).borderRadius") == "17px", "PC 헤더 로고 라운드 17px")
+        t.ok(page.locator(".logo img").evaluate("e => [e.naturalWidth, e.complete]") == [256, True], "PC 헤더 로고 로드 256px")
         hd = page.locator("#heroBanner").bounding_box()
         t.ok(hd and hd["width"] > 850 and abs(hd["height"] / hd["width"] - 410 / 2048) < 0.01, f"PC 배너 5:1 큰 배너 ({hd})")
         t.ok(overflow(page) <= 0, f"PC 가로 넘침 0px ({overflow(page)})")
@@ -555,11 +640,11 @@ def main():
         ctx.close()
 
         # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v3)")
+        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v4)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
                     "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png", "/sw.js", "/apps.json",
-                    HERO] + [e[4] for e in EXPECTED]:
+                    "/assets/logo-portal.webp", HERO] + [e[4] for e in EXPECTED]:
             r = page.request.get(BASE + pth)
             t.ok(r.status == 200, f"{pth} 200 ({r.status})")
             ct = r.headers.get("content-type", "")
@@ -571,8 +656,8 @@ def main():
         t.ok(mf["theme_color"] == BUTTER and mf["background_color"] == BUTTER, f"manifest theme/background {BUTTER} ({mf['theme_color']}/{mf['background_color']})")
         t.ok(len(mf["icons"]) == 3 and any(i["purpose"] == "maskable" for i in mf["icons"]), "manifest 아이콘 3종(any 2 + maskable)")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v3" in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v3·no-store")
-        t.ok("/assets/hero-jinan-clay.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종")
+        t.ok("jinan-portal-v4" in swtxt and "jinan-portal-v3" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v4·no-store")
+        t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
         page.wait_for_timeout(1500)
         sw_state = page.evaluate("""async () => {
             const reg = await navigator.serviceWorker.getRegistration();
@@ -583,7 +668,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v3"] and sw_state["cached"] >= 15, f"캐시 v3에 셸+클레이 에셋 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v4"] and sw_state["cached"] >= 16, f"캐시 v4에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

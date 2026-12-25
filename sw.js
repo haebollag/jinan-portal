@@ -2,10 +2,10 @@
  * 같은 출처(same-origin) GET만 다룬다. 외부 앱 링크는 건드리지 않는다.
  * apps.json 은 HTTP 캐시를 건너뛰고(no-store) 매번 새로 받는다.
  */
-const CACHE = 'jinan-portal-v3';
+const CACHE = 'jinan-portal-v4';
 const SHELL = [
   '/', '/index.html', '/apps.json', '/manifest.json',
-  '/assets/hero-jinan-clay.webp',
+  '/assets/hero-jinan-clay.webp', '/assets/logo-portal.webp',
   '/assets/icon-bus.webp', '/assets/icon-pay.webp', '/assets/icon-calendar.webp',
   '/assets/icon-apply.webp', '/assets/icon-issue.webp',
   '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
