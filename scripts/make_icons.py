@@ -3,7 +3,8 @@
 """진안군 생활 포털 PWA 아이콘 5종 + OG 이미지를 Pillow로 직접 렌더링 (외부 이미지 API 사용 안 함).
 
 디자인: 다크(#1C232D → #0F141B) 바탕 위에 5개 앱을 뜻하는 주사위 5눈(네 귀퉁이 + 가운데)
-타일 — 가운데 타일만 포인트 코랄(#FF8A5C). OG 이미지는 화이트 미니멀 카드에 앱 5개 색.
+타일 — 가운데 타일만 포인트 코랄(#FF8A5C).
+OG 이미지(og-image.png)는 버터 크림 클레이 리뉴얼부터 scripts/make_clay_assets.py 가 만든다.
 """
 import os
 
@@ -143,5 +144,4 @@ if __name__ == "__main__":
     render(512, maskable=True).save(os.path.join(root, "icon-maskable-512.png"))
     render(180, apple=True).convert("RGB").save(os.path.join(root, "apple-touch-icon.png"))
     render(32).save(os.path.join(root, "favicon-32.png"))
-    render_og().save(os.path.join(root, "og-image.png"), optimize=True)
-    print("icons + og done")
+    print("icons done (og-image.png 는 scripts/make_clay_assets.py)")

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>진안군 생활 포털 · jin-an.kr</title>
 <meta name="description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 추적 — 진안 생활에 필요한 웹앱을 한곳에 모은 생활 포털(jin-an.kr)">
-<meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F2E6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1E1B18" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://jin-an.kr/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="진안군 생활 포털">
@@ -30,30 +30,36 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#F7F8FA; --bg-soft:#F1F3F6; --surface:#FFFFFF; --surface-2:#F4F6F8; --surface-3:#EEF1F5;
-  --ink:#191F28; --muted:#6B7684; --line:#E9ECF0; --line-2:#D5DAE1;
-  --logo-bg:#191F28; --logo-ink:#FFFFFF; --logo-dot:#FF8A5C;
-  --arrow:#B6BEC9;
-  --card-shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.04);
-  --shadow:0 10px 28px rgba(16,24,40,.12);
-  --focus:rgba(25,31,40,.35);
-  --btn-bg:#191F28; --btn-ink:#FFFFFF;
-  --dim:rgba(16,24,40,.44);
-  --warn:#B45309; --warn-bg:#FFF7E6;
+  --bg:#F6F2E6; --bg-soft:#F1ECDD; --surface:#FFFDF8; --surface-2:#F4EFE3; --surface-3:#EDE6D6;
+  --ink:#2E2923; --muted:#756C60; --line:#EBE3D2; --line-2:#D9CEB8;
+  --logo-bg:#2E2923; --logo-ink:#FFFDF8; --logo-dot:#F2B65A;
+  --arrow:#B9AD99;
+  --card-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(72,60,42,.06), 0 1px 3px rgba(72,60,42,.04);
+  --shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 12px 30px rgba(72,60,42,.12), 0 2px 6px rgba(72,60,42,.05);
+  --focus:rgba(46,41,35,.32);
+  --btn-bg:#2E2923; --btn-ink:#FFFDF8;
+  --dim:rgba(46,41,35,.42);
+  --warn:#96581A; --warn-bg:#FBEDD1;
+  --banner-shadow:0 12px 22px -14px rgba(72,60,42,.32);
+  --banner-filter:none;
+  --ico-shadow:0 2px 6px rgba(72,60,42,.16), 0 0 0 1px rgba(72,60,42,.07);
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme:dark;
-    --bg:#101216; --bg-soft:#15181D; --surface:#191C22; --surface-2:#1F232A; --surface-3:#242933;
-    --ink:#F2F4F7; --muted:#9AA1AC; --line:#272B33; --line-2:#3A414D;
-    --logo-bg:#F2F4F7; --logo-ink:#101216; --logo-dot:#FF8A5C;
-    --arrow:#59636F;
-    --card-shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
-    --shadow:0 12px 32px rgba(0,0,0,.55);
-    --focus:rgba(242,244,247,.35);
-    --btn-bg:#F2F4F7; --btn-ink:#101216;
-    --dim:rgba(0,0,0,.56);
-    --warn:#FBBF5C; --warn-bg:#2E2413;
+    --bg:#1E1B18; --bg-soft:#232019; --surface:#282420; --surface-2:#302B26; --surface-3:#38322C;
+    --ink:#F4EEE3; --muted:#B3A795; --line:#3A342D; --line-2:#4B4238;
+    --logo-bg:#F4EEE3; --logo-ink:#1E1B18; --logo-dot:#F2B65A;
+    --arrow:#7E7262;
+    --card-shadow:inset 0 1px 0 rgba(255,255,255,.06), 0 6px 20px rgba(0,0,0,.32), 0 1px 3px rgba(0,0,0,.3);
+    --shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 14px 34px rgba(0,0,0,.5);
+    --focus:rgba(244,238,227,.35);
+    --btn-bg:#F4EEE3; --btn-ink:#1E1B18;
+    --dim:rgba(0,0,0,.58);
+    --warn:#F2C078; --warn-bg:#3A2B14;
+    --banner-shadow:0 12px 22px -14px rgba(0,0,0,.5);
+    --banner-filter:brightness(.88) contrast(1.03);
+    --ico-shadow:0 2px 6px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.06);
   }
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -71,89 +77,117 @@ button{font-family:inherit; color:inherit}
 a{color:inherit}
 :focus-visible{outline:none; box-shadow:0 0 0 3px var(--focus)}
 .wrap{max-width:920px; margin:0 auto; padding:16px 14px calc(26px + env(safe-area-inset-bottom))}
-@media (min-width:720px){ .wrap{padding:30px 24px 44px} }
+@media (min-width:720px){ .wrap{padding:28px 24px 44px} }
+
+/* ── 상단 시그니처 배너 (버터 크림 클레이 파노라마) ─────────────── */
+.banner{margin:0 0 14px; border-radius:22px; overflow:hidden; background:var(--bg); line-height:0;
+  box-shadow:var(--banner-shadow)}
+.banner img{display:block; width:100%; height:auto; aspect-ratio:2048/410; filter:var(--banner-filter)}
+@media (min-width:720px){
+  .banner{margin:0 0 20px; border-radius:26px}
+}
 
 /* ── 헤더 ─────────────────────────────── */
 .hero{display:flex; align-items:center; gap:11px; margin:2px 2px 12px; min-width:0}
-.logo{width:42px; height:42px; border-radius:13px; flex:none; display:grid; place-items:center;
-  background:var(--logo-bg); color:var(--logo-ink); box-shadow:0 2px 8px rgba(16,24,40,.14)}
-.logo svg{display:block; width:24px; height:24px}
+.logo{width:44px; height:44px; border-radius:15px; flex:none; display:grid; place-items:center;
+  background:var(--logo-bg); color:var(--logo-ink);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 14px rgba(72,60,42,.16), 0 1px 2px rgba(72,60,42,.12)}
+.logo svg{display:block; width:25px; height:25px}
 .logo .dot{fill:var(--logo-dot)}
 .hero-text{min-width:0; flex:1 1 auto}
 .hero h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-.035em; line-height:1.18}
-.hero .sub{margin:3px 0 0; font-size:11px; font-weight:500; color:var(--muted); letter-spacing:-.015em; line-height:1.3}
+.hero .sub{margin:3px 0 0; font-size:11.5px; font-weight:500; color:var(--muted); letter-spacing:-.015em; line-height:1.3}
 .count-chip{flex:none; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px;
-  padding:0 9px; min-height:26px; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
-  letter-spacing:-.01em; white-space:nowrap}
+  padding:0 10px; min-height:28px; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
+  letter-spacing:-.01em; white-space:nowrap; box-shadow:var(--card-shadow)}
 @media (min-width:720px){
   .hero{gap:13px; margin-bottom:18px}
-  .logo{width:48px; height:48px; border-radius:15px}
-  .logo svg{width:27px; height:27px}
+  .logo{width:50px; height:50px; border-radius:17px}
+  .logo svg{width:28px; height:28px}
   .hero h1{font-size:25px}
   .hero .sub{font-size:12.5px; margin-top:4px}
-  .count-chip{min-height:28px; padding:0 12px; font-size:12px}
+  .count-chip{min-height:30px; padding:0 12px; font-size:12px}
 }
 
 /* ── 홈 화면에 추가 (슬림 바, 인라인) ─────────────────────────────── */
 .install-bar{display:flex; align-items:center; gap:9px; margin:0 0 12px; padding:8px 8px 8px 12px;
-  border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:var(--card-shadow)}
+  border:1px solid var(--line); border-radius:19px; background:var(--surface); box-shadow:var(--card-shadow)}
 .install-bar[hidden]{display:none}
-.ib-ico{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:var(--surface-2); color:var(--ink)}
+.ib-ico{flex:none; width:32px; height:32px; border-radius:11px; display:grid; place-items:center; background:var(--surface-2); color:var(--ink)}
 .ib-ico svg{width:17px; height:17px; display:block}
 .ib-txt{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; letter-spacing:-.015em; line-height:1.3}
 .ib-txt small{display:block; font-size:10.5px; font-weight:500; color:var(--muted); letter-spacing:0; margin-top:1px;
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .ib-btn{appearance:none; flex:none; border:0; border-radius:999px; background:var(--btn-bg); color:var(--btn-ink); min-height:36px; padding:0 13px;
-  font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
-.ib-btn:hover{opacity:.88}
+  font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; letter-spacing:-.01em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 3px 8px rgba(46,41,35,.16); transition:transform .14s ease, opacity .14s ease}
+.ib-btn:hover{opacity:.9}
+.ib-btn:active{transform:scale(.97)}
 .ib-close{appearance:none; flex:none; border:0; background:transparent; color:var(--muted); width:30px; height:36px; border-radius:10px; cursor:pointer; font-size:15px; line-height:1}
 .ib-close:hover{background:var(--surface-2); color:var(--ink)}
 @media (min-width:720px){
   .install-bar{margin:0; padding:0; border:0; background:transparent; box-shadow:none; gap:8px}
   .install-bar .ib-ico, .install-bar .ib-txt{display:none}
-  .install-bar .ib-btn{min-height:35px; padding:0 15px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .install-bar .ib-btn{min-height:36px; padding:0 15px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-weight:700; box-shadow:var(--card-shadow)}
   .install-bar .ib-btn:hover{background:var(--surface-2); border-color:var(--line-2); opacity:1}
-  .install-bar .ib-close{width:34px; height:35px; border-radius:999px; border:1px solid var(--line); background:var(--surface)}
+  .install-bar .ib-close{width:34px; height:36px; border-radius:999px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--card-shadow)}
 }
 
-/* ── 앱 카드 (버튼형 허브) ─────────────────────────────── */
-.apps{display:grid; grid-template-columns:1fr; gap:9px}
+/* ── 앱 카드 (버터 크림 클레이 쿠션 카드) ─────────────────────────── */
+.apps{display:grid; grid-template-columns:1fr; gap:10px}
 .app{
-  --pcv:var(--pc, #191F28); --ptv:var(--pt, #EEF1F5);
-  position:relative; display:flex; align-items:center; gap:13px; min-width:0;
-  padding:12px 11px 12px 12px; min-height:70px;
-  background:var(--surface); border:1px solid var(--line); border-radius:17px;
+  --pcv:var(--pc, #2E2923); --ptv:var(--pt, #F4EFE3);
+  position:relative; display:flex; align-items:center; gap:12px; min-width:0;
+  padding:11px 12px 11px 11px; min-height:76px;
+  background:var(--surface); border:1px solid var(--line); border-radius:24px;
   text-decoration:none; color:var(--ink); box-shadow:var(--card-shadow);
-  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  transition:transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease;
+  animation:clay-rise .5s cubic-bezier(.2,.85,.3,1.12) backwards;
+  animation-delay:calc(70ms + var(--i, 0) * 60ms);
 }
 @media (prefers-color-scheme: dark){
-  .app{ --pcv:var(--pcd, var(--pc, #F2F4F7)); --ptv:var(--ptd, var(--pt, #242933)); }
+  .app{ --pcv:var(--pcd, var(--pc, #F4EEE3)); --ptv:var(--ptd, var(--pt, #302B26)); }
 }
-.app:hover{transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--shadow)}
-.app:active{transform:scale(.985)}
-.app-ico{flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:var(--ptv); color:var(--pcv)}
-.app-ico svg{width:24px; height:24px; display:block}
+@keyframes clay-rise{
+  0%{opacity:0; transform:translateY(12px) scale(.97)}
+  100%{opacity:1; transform:none}
+}
+@media (hover:hover){
+  .app:hover{transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--shadow)}
+  .app:hover .app-ico{transform:scale(1.05) rotate(-1.5deg)}
+  .app:hover .app-go{color:var(--pcv); background:var(--ptv); transform:translateX(2px)}
+}
+.app:active{transform:scale(.98)}
+.app-ico{flex:none; width:52px; height:52px; border-radius:16px; overflow:hidden; display:grid; place-items:center;
+  background:var(--ptv); color:var(--pcv); box-shadow:var(--ico-shadow);
+  transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.app-ico img{display:block; width:100%; height:100%; object-fit:cover}
+.app-ico svg{width:26px; height:26px; display:block}
 .app-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
 .app-name{font-size:16px; font-weight:800; letter-spacing:-.025em; line-height:1.25}
 .app-desc{margin-top:2px; font-size:12.5px; font-weight:500; color:var(--muted); letter-spacing:-.01em; line-height:1.4}
 .app-note{margin-top:4px; font-size:11px; font-weight:600; color:var(--pcv); letter-spacing:-.005em; line-height:1.35}
-.app-go{flex:none; width:30px; height:30px; border-radius:10px; display:grid; place-items:center; color:var(--arrow);
+.app-go{flex:none; width:30px; height:30px; border-radius:11px; display:grid; place-items:center; color:var(--arrow);
   transition:color .16s ease, background .16s ease, transform .16s ease}
 .app-go svg{width:18px; height:18px; display:block}
-.app:hover .app-go{color:var(--pcv); background:var(--ptv); transform:translateX(2px)}
 @media (min-width:720px){
-  .apps{grid-template-columns:1fr 1fr; gap:12px}
-  .app{padding:17px 16px; min-height:92px; gap:14px; border-radius:19px}
-  .app-ico{width:52px; height:52px; border-radius:15px}
-  .app-ico svg{width:26px; height:26px}
+  .apps{grid-template-columns:1fr 1fr; gap:14px}
+  .app{padding:17px 18px 17px 16px; min-height:96px; gap:15px; border-radius:26px}
+  .app-ico{width:58px; height:58px; border-radius:18px}
+  .app-ico svg{width:28px; height:28px}
   .app-name{font-size:17px}
   .app-desc{font-size:13px; margin-top:3px}
   .app-note{font-size:11.5px}
-  .app:first-child{grid-column:1 / -1; min-height:104px}
-  .app:first-child .app-ico{width:56px; height:56px; border-radius:16px}
-  .app:first-child .app-ico svg{width:28px; height:28px}
+  .app:first-child{grid-column:1 / -1; min-height:106px}
+  .app:first-child .app-ico{width:64px; height:64px; border-radius:20px}
   .app:first-child .app-name{font-size:19px}
   .app:first-child .app-desc{font-size:13.5px}
+}
+@media (prefers-reduced-motion: reduce){
+  .app{animation:none}
+  .app, .app-ico, .app-go, .ib-btn, .ig-sheet{transition:none}
+  .app:hover, .app:active, .app:hover .app-ico, .app:hover .app-go{transform:none}
+  .ig-sheet{animation:none}
 }
 .empty{margin:26px 0 8px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.6}
 
@@ -172,30 +206,35 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
 .ig-backdrop{position:fixed; inset:0; z-index:150; display:flex; align-items:flex-end; justify-content:center; background:var(--dim)}
 @media (min-width:720px){ .ig-backdrop{align-items:center; padding:20px} }
 .ig-sheet{position:relative; width:100%; max-width:480px; max-height:88dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
-  background:var(--surface); color:var(--ink); border-radius:22px 22px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
-  box-shadow:0 -10px 40px rgba(0,0,0,.24); animation:ig-up .2s cubic-bezier(.2,.8,.2,1)}
-@media (min-width:720px){ .ig-sheet{border-radius:22px; padding-bottom:18px} }
+  background:var(--surface); color:var(--ink); border-radius:26px 26px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), 0 -10px 40px rgba(46,41,35,.26); animation:ig-up .2s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:720px){ .ig-sheet{border-radius:26px; padding-bottom:18px} }
 @keyframes ig-up{from{transform:translateY(18px); opacity:.5} to{transform:none; opacity:1}}
 @media (prefers-reduced-motion:reduce){ .ig-sheet{animation:none} }
 .ig-x{position:absolute; top:10px; right:10px; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:15px; cursor:pointer; line-height:1}
 .ig-sheet h2{margin:0 40px 6px 0; font-size:19px; font-weight:800; letter-spacing:-.025em; line-height:1.3; word-break:keep-all}
 .ig-lead{margin:0 0 12px; font-size:14px; color:var(--muted); line-height:1.45; word-break:keep-all}
-.ig-kakao{margin:0 0 12px; padding:10px 12px; border-radius:12px; background:var(--warn-bg); color:var(--warn); font-size:13px; font-weight:700; line-height:1.5; word-break:keep-all}
+.ig-kakao{margin:0 0 12px; padding:10px 12px; border-radius:14px; background:var(--warn-bg); color:var(--warn); font-size:13px; font-weight:700; line-height:1.5; word-break:keep-all}
 .ig-steps{list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:8px}
-.ig-steps li{display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:14px; background:var(--surface-2); font-size:15px; line-height:1.45}
+.ig-steps li{display:flex; align-items:flex-start; gap:10px; padding:12px 13px; border-radius:17px; background:var(--surface-2); font-size:15px; line-height:1.45; box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .ig-num{flex:none; width:26px; height:26px; border-radius:50%; background:var(--btn-bg); color:var(--btn-ink); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800}
 .ig-steps b{display:block; font-weight:700; overflow-wrap:anywhere; word-break:keep-all}
-.ig-mark{display:inline-block; padding:0 6px; border-radius:7px; background:var(--surface); border:1px solid var(--line); font-weight:800; white-space:nowrap}
+.ig-mark{display:inline-block; padding:0 6px; border-radius:8px; background:var(--surface); border:1px solid var(--line); font-weight:800; white-space:nowrap}
 .ig-sub{display:block; margin-top:2px; font-size:12.5px; color:var(--muted); font-weight:500; line-height:1.45; word-break:keep-all}
 .ig-note{margin:0 0 14px; font-size:12px; color:var(--muted); line-height:1.5; word-break:keep-all}
 .ig-actions{display:flex; align-items:center; gap:8px}
 .ig-never{flex:none; border:0; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; text-decoration:underline; text-underline-offset:2px; padding:10px 4px; cursor:pointer; font-family:inherit}
-.ig-ok{flex:1; min-height:48px; border:0; border-radius:13px; background:var(--btn-bg); color:var(--btn-ink); font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
+.ig-ok{flex:1; min-height:48px; border:0; border-radius:16px; background:var(--btn-bg); color:var(--btn-ink); font-size:15px; font-weight:700; cursor:pointer; font-family:inherit; box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 4px 10px rgba(46,41,35,.18)}
 .ig-x:focus-visible,.ig-never:focus-visible,.ig-ok:focus-visible{outline:none; box-shadow:0 0 0 3px var(--focus)}
 </style>
 </head>
 <body>
 <div class="wrap">
+  <!-- 상단 시그니처 배너: 버터 크림 클레이 5:1 파노라마 (배경색을 이미지 상단 크림 #F6F2E6 에 맞춰 이음새 없음) -->
+  <section class="banner" aria-label="진안 생활 도구 클레이 일러스트">
+    <img id="heroBanner" src="/assets/hero-jinan-clay.webp" alt="진안 버스 정류장, 빠망카드 가게, 마이산과 달력, 서류가방과 체크리스트, 돋보기와 노트 — 진안 생활 도구 다섯 가지를 클레이로 빚은 파노라마" width="2048" height="410" fetchpriority="high" decoding="async">
+  </section>
+
   <header class="hero">
     <div class="logo" aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="currentColor">
@@ -313,11 +352,24 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
     });
   }
 
-  function iconFor(name) {
-    var id = 'ico-' + String(name || '');
+  function iconFor(a) {
+    if (a && a.img) {
+      return '<img class="app-ico-img" src="' + esc(a.img) + '" alt="" decoding="async">';
+    }
+    var id = 'ico-' + String(a && a.icon || '');
     if (!document.getElementById(id)) id = 'ico-link';
     return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#' + id + '"></use></svg>';
   }
+
+  /* 클레이 아이콘 이미지가 없으면(오류) 기본 SVG 아이콘으로 자연스럽게 대체 */
+  appsEl.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.classList.contains('app-ico-img')) return;
+    var card = t.closest && t.closest('.app');
+    var icon = card && card.querySelector('.app-ico');
+    if (!icon) return;
+    icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#ico-link"></use></svg>';
+  }, true);
 
   /* ───────────────────────── apps.json → 카드 렌더 ───────────────────────── */
   function renderApps(data) {
@@ -330,13 +382,14 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
       el.target = '_blank';
       el.rel = 'noopener';
       el.dataset.app = a.id || ('app-' + (i + 1));
+      el.style.setProperty('--i', String(i));
       el.setAttribute('aria-label', a.name + ' — ' + (a.desc || '') + ' (' + (a.host || a.url) + ')');
       if (a.color) el.style.setProperty('--pc', a.color);
       if (a.tint) el.style.setProperty('--pt', a.tint);
       if (a.color_dark) el.style.setProperty('--pcd', a.color_dark);
       if (a.tint_dark) el.style.setProperty('--ptd', a.tint_dark);
       el.innerHTML =
-        '<span class="app-ico" aria-hidden="true">' + iconFor(a.icon) + '</span>' +
+        '<span class="app-ico" aria-hidden="true">' + iconFor(a) + '</span>' +
         '<span class="app-body">' +
           '<span class="app-name">' + esc(a.name) + '</span>' +
           '<span class="app-desc">' + esc(a.desc || '') + '</span>' +

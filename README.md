@@ -4,18 +4,19 @@
 
 - 라이브: <https://jin-an.kr> (HTTP 200 · TLS `CN=jin-an.kr`, DigiCert GeoTrust TLS RSA CA G1, 2026-12-25 ~ 2027-06-25 · Azure 도메인 만료 2027-06-26 08:59:59 UTC)
 - 호스팅: Azure Static Web Apps `jinan-portal` (Free, centralus, `jinan-portal-rg`, 기본 주소 <https://gentle-grass-02d22b710.6.azurestaticapps.net>, stableInboundIP `172.168.218.80`) · GitHub `haebollag/jinan-portal` (`main`)
-- 디자인: A안 화이트 미니멀 (`#F7F8FA` / `#FFFFFF` / `#191F28`, 다크모드 자동) — 진안 달력·진안 구인·지원·진안 현안 추적과 패밀리 룩
+- 디자인: **「버터 크림 클레이」** — 깨끗한 매트 버터 크림(`#F6F2E6`, 클레이 파노라마 상단에서 픽셀 샘플링) 단색 배경 + 밀크 화이트(`#FFFDF8`) 둥근 클레이 쿠션 카드(24px·상단 하이라이트·웜 더블 섀도우) + 에스프레소 잉크(`#2E2923`), 다크모드는 따뜻한 코코아(`#1E1B18` / `#282420`). 종이·그레인·노이즈 질감 0%
 
 ## 수록 앱 5개 (`apps.json`)
 
-| id | 이름 | 주소 | 설명 | 포인트 컬러 |
-|---|---|---|---|---|
-| `bus` | 진안 버스 | <https://bus.jin-an.kr> | 진안군 버스 시간표·노선·정류장 검색 | `#B45309` 한지 앰버 |
-| `pay` | 빠망아 도와줘! | <https://pay.jin-an.kr> | 빠망카드 가맹점 466곳 찾기 · **픽앤고 님 제작 · 허락 받아 연결** | `#15803D` 초록 |
-| `calendar` | 진안 달력 | <https://calendar.jin-an.kr> | 축제·체험·교육·주민참여 일정 | `#E0491B` 주황 |
-| `apply` | 진안 구인·지원 | <https://apply.jin-an.kr> | 동네 구인공고와 지원사업 마감 D-day | `#2563EB` 파랑 |
-| `issue` | 진안 현안 추적 | <https://issue.jin-an.kr> | 공식 기록·보도 출처 기반 타임라인 | `#4F46E5` 인디고 |
+| id | 이름 | 주소 | 설명 | 클레이 아이콘 | 포인트 컬러 |
+|---|---|---|---|---|---|
+| `bus` | 진안 버스 | <https://bus.jin-an.kr> | 진안군 버스 시간표·노선·정류장 검색 | `icon-bus.webp` | `#B45309` 앰버 |
+| `pay` | 빠망아 도와줘! | <https://pay.jin-an.kr> | 빠망카드 가맹점 466곳 찾기 · **픽앤고 님 제작 · 허락 받아 연결** | `icon-pay.webp` | `#15803D` 초록 |
+| `calendar` | 진안 달력 | <https://calendar.jin-an.kr> | 축제·체험·교육·주민참여 일정 | `icon-calendar.webp` | `#E0491B` 코랄 |
+| `apply` | 진안 구인·지원 | <https://apply.jin-an.kr> | 동네 구인공고와 지원사업 마감 D-day | `icon-apply.webp` | `#2563EB` 파랑 |
+| `issue` | 진안 현안 추적 | <https://issue.jin-an.kr> | 공식 기록·보도 출처 기반 타임라인 | `icon-issue.webp` | `#4F46E5` 인디고 |
 
+- 상단 시그니처 배너: `assets/hero-jinan-clay.webp` (2048×410, 5:1, WebP q=88) — 백승열 님이 뽑은 수제 클레이 파노라마 원본 그대로, 모바일 390px에서도 5개 오브젝트가 잘리지 않고 전체가 보임
 - 하단: `진안신문 바로가기 ↗`(https://www.janews.co.kr/, 새 창) 한 줄
 - 푸터: `지역청년문화 사회적협동조합 해볼락` 한 줄만
 
@@ -24,14 +25,29 @@
 ```
 index.html                 단일 페이지 (인라인 CSS/JS, 외부 의존성 0)
 apps.json                  수록 앱 데이터 (여기만 고치면 화면이 바뀜)
-manifest.json, sw.js       PWA (network-first, /apps.json 은 no-store)
+assets/hero-jinan-clay.webp  버터 크림 클레이 5:1 파노라마 배너 (2048×410)
+assets/icon-{bus,pay,calendar,apply,issue}.webp  정사각 256×256 클레이 크롭 아이콘 5종
+manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v2)
 staticwebapp.config.json   Azure SWA 캐시·보안 헤더(CSP·HSTS·nosniff 등)
 icon-192/512/maskable      PWA 아이콘 5종 + og-image.png (scripts/make_icons.py 로 생성)
-scripts/make_icons.py      Pillow 아이콘·OG 이미지 렌더러 (외부 이미지 API 없음)
+scripts/make_clay_assets.py  클레이 배너·아이콘 5종·crop_check·OG 이미지 생성 (Pillow)
+scripts/make_icons.py      PWA 아이콘 렌더러 (외부 이미지 API 없음)
 test/test_verify.py        로컬 Playwright 검증
-test/verify_live.py        라이브 검증 (HTTP·TLS·sha256·서브도메인 5곳)
-preview/                   검증 스크린샷
+test/verify_live.py        라이브 검증 (HTTP·TLS·sha256·클레이 에셋·서브도메인 5곳)
+preview/                   검증 스크린샷 (crop_check.png = 5개 아이콘 크롭 비교)
 ```
+
+### 클레이 에셋 다시 뽑기
+
+원본 사진 `attachments/2026-12-26/photo-b5fe01386cb04a92bfa1a3ea94f16767.jpg`(2048×410)에서 `scripts/make_clay_assets.py`가 크롭 좌표 `CROPS`대로 다시 생성합니다.
+
+| 아이콘 | 크롭 좌상단 (x, y) | 한 변 |
+|---|---|---|
+| `icon-bus.webp` | (33, 66) | 340 |
+| `icon-pay.webp` | (477, 100) | 292 |
+| `icon-calendar.webp` | (824, 5) | 400 |
+| `icon-apply.webp` | (1283, 72) | 328 |
+| `icon-issue.webp` | (1697, 88) | 318 |
 
 ## 새 앱 한 줄 추가하기
 
@@ -45,13 +61,14 @@ preview/                   검증 스크린샷
   "url": "https://new.jin-an.kr",
   "host": "new.jin-an.kr",
   "icon": "bus",
+  "img": "/assets/icon-newapp.webp",
   "color": "#0F766E", "tint": "#E6F5F3",
   "color_dark": "#5EEAD4", "tint_dark": "#12332E",
   "note": "선택: 작은 표기 (예: 제작자 크레딧)"
 }
 ```
 
-- `icon` 은 `index.html` 의 SVG 스프라이트 `ico-<icon>` 을 찾습니다. 없으면 기본 `ico-link` 로 표시됩니다.
+- `img` 는 카드 왼쪽 정사각 클레이 아이콘 경로(256×256 WebP). 있으면 그 이미지를 쓰고, 없으면 `icon` 의 SVG 스프라이트 `ico-<icon>` 을 찾고, 그것도 없으면 기본 `ico-link` 로 표시됩니다(이미지 로드 실패 시에도 `ico-link` 로 대체).
 - `color`/`tint` 는 라이트, `color_dark`/`tint_dark` 는 다크모드용(생략하면 라이트 값을 그대로 씀).
 - `note` 는 선택. 있으면 설명 아래 작은 줄로 표시됩니다.
 
@@ -72,9 +89,9 @@ LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu python3 test/
 python3 test/verify_live.py
 ```
 
-- 로컬: `test/local_run.log` — **189 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 5개 링크, 금지 문구 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0
-- 라이브: `test/live_run.log` — **101 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json` sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지
-- 증거 스크린샷(라이브): `preview/live_portal_mobile.png`, `live_portal_mobile_dark.png`, `live_portal_desktop.png`, `live_portal_install_sheet.png`
+- 로컬: `test/local_run.log` — **339 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v2 캐시
+- 라이브: `test/live_run.log` — **137 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지
+- 증거 스크린샷(라이브): `preview/live_butter_mobile.png`, `live_butter_mobile_dark.png`, `live_butter_desktop.png`, `live_butter_install_sheet.png`, `preview/crop_check.png`
 
 ## 배포
 

@@ -2,11 +2,12 @@
 """진안군 생활 포털 라이브 검증 — https://jin-an.kr
 
   1. TLS 인증서 CN/SAN/유효기간 · http→https 리다이렉트 · HTTP 200 · 보안 헤더
-  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image 200 · 로컬과 sha256 일치
+  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image·클레이 에셋 6종 200 · 로컬과 sha256 일치
   3. DNS: apex A = SWA stableInboundIP(172.168.218.80) · apex TXT 검증 코드 ·
      기존 서브도메인 5곳(bus·pay·calendar·apply·issue) CNAME 불변 + HTTP 200
-  4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 5개 카드·색·링크·설치 바·넘침 0·콘솔 오류 0
-  5. 증거 스크린샷: preview/live_portal_mobile.png · live_portal_mobile_dark.png · live_portal_desktop.png
+  4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 버터 크림 배경·클레이 배너 이음새·아이콘 5종·
+     카드·색·링크·설치 바·넘침 0·콘솔 오류 0
+  5. 증거 스크린샷: preview/live_butter_mobile.png · live_butter_mobile_dark.png · live_butter_desktop.png
 """
 import hashlib
 import json
@@ -39,6 +40,9 @@ EXPECTED_APPS = [
     ("apply", "진안 구인·지원", "https://apply.jin-an.kr"),
     ("issue", "진안 현안 추적", "https://issue.jin-an.kr"),
 ]
+CLAY_ASSETS = ["/assets/hero-jinan-clay.webp", "/assets/icon-bus.webp", "/assets/icon-pay.webp",
+               "/assets/icon-calendar.webp", "/assets/icon-apply.webp", "/assets/icon-issue.webp"]
+BUTTER = "#F6F2E6"
 
 
 class T:
@@ -151,11 +155,19 @@ def main():
     ah = curl_headers(BASE + "/apps.json").lower()
     t.ok("no-store" in ah, "apps.json no-store")
     for pth in ["/manifest.json", "/sw.js", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
-                "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png"]:
-        cc, _, bb = curl(BASE + pth)
+                "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png"] + CLAY_ASSETS:
+        cc, ct, bb = curl(BASE + pth)
         t.ok(cc == "200" and len(bb) > 0, f"{pth} 200 ({cc}, {len(bb)}B)")
+        if pth.startswith("/assets/"):
+            t.ok(ct == "image/webp", f"{pth} image/webp ({ct})")
+            t.ok(sha(bb) == sha(open(os.path.join(ROOT, pth.lstrip("/")), "rb").read()), f"{pth} 라이브 = 로컬 sha256")
+        if pth == "/og-image.png":
+            t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
+    swl = curl(BASE + "/sw.js")[2].decode("utf-8")
+    t.ok("jinan-portal-v2" in swl, "sw.js 캐시 버전 v2")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
+    t.ok(mf.get("theme_color") == BUTTER, f"manifest theme_color {BUTTER} ({mf.get('theme_color')})")
 
     print("== 3. DNS (apex CNAME·A·TXT · 기존 서브도메인 5곳 불변)")
     a = doh(HOST, "A")
@@ -180,9 +192,9 @@ def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True)
         for name, w, hgt, scheme, shotname in [
-            ("mobile", 390, 844, "light", "live_portal_mobile.png"),
-            ("mobile_dark", 390, 844, "dark", "live_portal_mobile_dark.png"),
-            ("desktop", 1280, 800, "light", "live_portal_desktop.png"),
+            ("mobile", 390, 844, "light", "live_butter_mobile.png"),
+            ("mobile_dark", 390, 844, "dark", "live_butter_mobile_dark.png"),
+            ("desktop", 1280, 800, "light", "live_butter_desktop.png"),
         ]:
             ctx = browser.new_context(viewport={"width": w, "height": hgt}, color_scheme=scheme,
                                       device_scale_factor=2 if w < 500 else 1, service_workers="block")
@@ -192,12 +204,27 @@ def main():
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(BASE + "/", wait_until="networkidle")
             page.wait_for_selector(".app", timeout=12000)
-            page.wait_for_timeout(400)
+            page.wait_for_timeout(1100)
             t.ok(page.locator(".app").count() == 5, f"[{name}] 카드 5장")
             for aid, nm, url in EXPECTED_APPS:
                 card = page.locator(f'.app[data-app="{aid}"]')
                 t.ok(card.count() == 1 and card.get_attribute("href") == url, f"[{name}] {aid} href {url}")
                 t.ok(nm in card.inner_text(), f"[{name}] {aid} 이름")
+                im = card.locator(".app-ico img.app-ico-img")
+                t.ok(im.count() == 1 and im.get_attribute("src") == f"/assets/icon-{aid}.webp", f"[{name}] {aid} 클레이 아이콘")
+                st = im.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
+                t.ok(st == [256, 256, True], f"[{name}] {aid} 아이콘 로드 256×256 ({st})")
+            hb = page.locator("#heroBanner")
+            hst = hb.evaluate("e => [e.naturalWidth, e.naturalHeight, e.complete]")
+            t.ok(hst == [2048, 410, True], f"[{name}] 클레이 배너 로드 2048×410 ({hst})")
+            box = hb.bounding_box()
+            t.ok(box and box["x"] >= 0 and box["x"] + box["width"] <= w + 0.5 and abs(box["height"] / box["width"] - 410 / 2048) < 0.01, f"[{name}] 배너 잘림 없이 5:1 ({box})")
+            t.ok(page.locator(".banner").evaluate("e => getComputedStyle(e).borderRadius") in ("22px", "26px"), f"[{name}] 배너 모서리 둥글게")
+            if scheme == "light":
+                t.ok(page.evaluate("() => getComputedStyle(document.body).backgroundColor") == "rgb(246, 242, 230)", f"[{name}] 배경 버터 크림 {BUTTER}")
+                samp = page.evaluate("""() => { const img = document.getElementById('heroBanner'); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const W = img.naturalWidth; return [[2,2],[W-3,2],[Math.floor(W/2),2],[2,40],[W-3,40]].map(([x,y]) => Array.from(g.getImageData(x,y,1,1).data).slice(0,3)); }""")
+                md = max(max(abs(p[k] - v) for k, v in enumerate((246, 242, 230))) for p in samp)
+                t.ok(md <= 8, f"[{name}] 배너 상단 크림 = 페이지 배경 이음새 없음 (최대 채널차 {md})")
             t.ok("픽앤고 님 제작 · 허락 받아 연결" in page.inner_text(".app[data-app=\"pay\"]"), f"[{name}] 픽앤고 표기")
             t.ok("진안읍 사용 불가" not in page.inner_text("body"), f"[{name}] 금지 문구 없음")
             t.ok(page.locator("footer").inner_text().strip() == "지역청년문화 사회적협동조합 해볼락", f"[{name}] 푸터")
@@ -208,7 +235,9 @@ def main():
             t.ok(overflow(page) <= 0, f"[{name}] 가로 넘침 0px ({overflow(page)})")
             t.ok(not errors, f"[{name}] 콘솔 오류 0 ({errors[:2]})")
             if scheme == "dark":
-                t.ok(page.evaluate("() => getComputedStyle(document.body).backgroundColor") == "rgb(16, 18, 22)", "[dark] 배경 #101216")
+                t.ok(page.evaluate("() => getComputedStyle(document.body).backgroundColor") == "rgb(30, 27, 24)", "[dark] 배경 #1E1B18")
+                t.ok(page.locator(".app").first.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(40, 36, 32)", "[dark] 카드 #282420")
+                t.ok("brightness(0.88)" in hb.evaluate("e => getComputedStyle(e).filter"), "[dark] 배너 filter brightness(.88)")
             if w == 1280:
                 t.ok(page.locator("#installBar").evaluate("e => e.closest('.hero') !== null"), "[desktop] 설치 버튼 헤더 배치")
             page.wait_for_timeout(200)
@@ -219,7 +248,7 @@ def main():
             page.wait_for_timeout(350)
             t.ok(page.locator("#installGuide .ig-steps li").count() == 2, f"[{name}] 안내 시트 2컷")
             if name == "mobile":
-                shot(page, "live_portal_install_sheet.png")
+                shot(page, "live_butter_install_sheet.png")
             ctx.close()
         browser.close()
 
