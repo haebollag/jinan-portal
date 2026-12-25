@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>진안군 생활 포털 · jin-an.kr</title>
+<meta name="description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 추적 — 진안 생활에 필요한 웹앱을 한곳에 모은 생활 포털(jin-an.kr)">
+<meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://jin-an.kr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="진안군 생활 포털">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="진안군 생활 포털 · jin-an.kr">
+<meta property="og:description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 추적을 한곳에 모은 생활 포털">
+<meta property="og:url" content="https://jin-an.kr/">
+<meta property="og:image" content="https://jin-an.kr/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="진안군 생활 포털 · jin-an.kr">
+<meta name="twitter:description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 추적을 한곳에 모은 생활 포털">
+<meta name="twitter:image" content="https://jin-an.kr/og-image.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="진안 포털">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#F7F8FA; --bg-soft:#F1F3F6; --surface:#FFFFFF; --surface-2:#F4F6F8; --surface-3:#EEF1F5;
+  --ink:#191F28; --muted:#6B7684; --line:#E9ECF0; --line-2:#D5DAE1;
+  --logo-bg:#191F28; --logo-ink:#FFFFFF; --logo-dot:#FF8A5C;
+  --arrow:#B6BEC9;
+  --card-shadow:0 1px 2px rgba(16,24,40,.04), 0 6px 20px rgba(16,24,40,.04);
+  --shadow:0 10px 28px rgba(16,24,40,.12);
+  --focus:rgba(25,31,40,.35);
+  --btn-bg:#191F28; --btn-ink:#FFFFFF;
+  --dim:rgba(16,24,40,.44);
+  --warn:#B45309; --warn-bg:#FFF7E6;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme:dark;
+    --bg:#101216; --bg-soft:#15181D; --surface:#191C22; --surface-2:#1F232A; --surface-3:#242933;
+    --ink:#F2F4F7; --muted:#9AA1AC; --line:#272B33; --line-2:#3A414D;
+    --logo-bg:#F2F4F7; --logo-ink:#101216; --logo-dot:#FF8A5C;
+    --arrow:#59636F;
+    --card-shadow:0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.28);
+    --shadow:0 12px 32px rgba(0,0,0,.55);
+    --focus:rgba(242,244,247,.35);
+    --btn-bg:#F2F4F7; --btn-ink:#101216;
+    --dim:rgba(0,0,0,.56);
+    --warn:#FBBF5C; --warn-bg:#2E2413;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh; min-height:100dvh;
+  background:var(--bg); color:var(--ink);
+  font-family:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;
+  font-size:16px; line-height:1.45; -webkit-tap-highlight-color:transparent; word-break:keep-all;
+  -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+}
+button{font-family:inherit; color:inherit}
+a{color:inherit}
+:focus-visible{outline:none; box-shadow:0 0 0 3px var(--focus)}
+.wrap{max-width:920px; margin:0 auto; padding:16px 14px calc(26px + env(safe-area-inset-bottom))}
+@media (min-width:720px){ .wrap{padding:30px 24px 44px} }
+
+/* ── 헤더 ─────────────────────────────── */
+.hero{display:flex; align-items:center; gap:11px; margin:2px 2px 12px; min-width:0}
+.logo{width:42px; height:42px; border-radius:13px; flex:none; display:grid; place-items:center;
+  background:var(--logo-bg); color:var(--logo-ink); box-shadow:0 2px 8px rgba(16,24,40,.14)}
+.logo svg{display:block; width:24px; height:24px}
+.logo .dot{fill:var(--logo-dot)}
+.hero-text{min-width:0; flex:1 1 auto}
+.hero h1{margin:0; font-size:21px; font-weight:800; letter-spacing:-.035em; line-height:1.18}
+.hero .sub{margin:3px 0 0; font-size:11px; font-weight:500; color:var(--muted); letter-spacing:-.015em; line-height:1.3}
+.count-chip{flex:none; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:999px;
+  padding:0 9px; min-height:26px; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
+  letter-spacing:-.01em; white-space:nowrap}
+@media (min-width:720px){
+  .hero{gap:13px; margin-bottom:18px}
+  .logo{width:48px; height:48px; border-radius:15px}
+  .logo svg{width:27px; height:27px}
+  .hero h1{font-size:25px}
+  .hero .sub{font-size:12.5px; margin-top:4px}
+  .count-chip{min-height:28px; padding:0 12px; font-size:12px}
+}
+
+/* ── 홈 화면에 추가 (슬림 바, 인라인) ─────────────────────────────── */
+.install-bar{display:flex; align-items:center; gap:9px; margin:0 0 12px; padding:8px 8px 8px 12px;
+  border:1px solid var(--line); border-radius:15px; background:var(--surface); box-shadow:var(--card-shadow)}
+.install-bar[hidden]{display:none}
+.ib-ico{flex:none; width:32px; height:32px; border-radius:9px; display:grid; place-items:center; background:var(--surface-2); color:var(--ink)}
+.ib-ico svg{width:17px; height:17px; display:block}
+.ib-txt{flex:1 1 auto; min-width:0; font-size:12.5px; font-weight:700; letter-spacing:-.015em; line-height:1.3}
+.ib-txt small{display:block; font-size:10.5px; font-weight:500; color:var(--muted); letter-spacing:0; margin-top:1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ib-btn{appearance:none; flex:none; border:0; border-radius:999px; background:var(--btn-bg); color:var(--btn-ink); min-height:36px; padding:0 13px;
+  font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap; letter-spacing:-.01em}
+.ib-btn:hover{opacity:.88}
+.ib-close{appearance:none; flex:none; border:0; background:transparent; color:var(--muted); width:30px; height:36px; border-radius:10px; cursor:pointer; font-size:15px; line-height:1}
+.ib-close:hover{background:var(--surface-2); color:var(--ink)}
+@media (min-width:720px){
+  .install-bar{margin:0; padding:0; border:0; background:transparent; box-shadow:none; gap:8px}
+  .install-bar .ib-ico, .install-bar .ib-txt{display:none}
+  .install-bar .ib-btn{min-height:35px; padding:0 15px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font-weight:700; box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .install-bar .ib-btn:hover{background:var(--surface-2); border-color:var(--line-2); opacity:1}
+  .install-bar .ib-close{width:34px; height:35px; border-radius:999px; border:1px solid var(--line); background:var(--surface)}
+}
+
+/* ── 앱 카드 (버튼형 허브) ─────────────────────────────── */
+.apps{display:grid; grid-template-columns:1fr; gap:9px}
+.app{
+  --pcv:var(--pc, #191F28); --ptv:var(--pt, #EEF1F5);
+  position:relative; display:flex; align-items:center; gap:13px; min-width:0;
+  padding:12px 11px 12px 12px; min-height:70px;
+  background:var(--surface); border:1px solid var(--line); border-radius:17px;
+  text-decoration:none; color:var(--ink); box-shadow:var(--card-shadow);
+  transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+@media (prefers-color-scheme: dark){
+  .app{ --pcv:var(--pcd, var(--pc, #F2F4F7)); --ptv:var(--ptd, var(--pt, #242933)); }
+}
+.app:hover{transform:translateY(-2px); border-color:var(--line-2); box-shadow:var(--shadow)}
+.app:active{transform:scale(.985)}
+.app-ico{flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:var(--ptv); color:var(--pcv)}
+.app-ico svg{width:24px; height:24px; display:block}
+.app-body{flex:1 1 auto; min-width:0; display:flex; flex-direction:column}
+.app-name{font-size:16px; font-weight:800; letter-spacing:-.025em; line-height:1.25}
+.app-desc{margin-top:2px; font-size:12.5px; font-weight:500; color:var(--muted); letter-spacing:-.01em; line-height:1.4}
+.app-note{margin-top:4px; font-size:11px; font-weight:600; color:var(--pcv); letter-spacing:-.005em; line-height:1.35}
+.app-go{flex:none; width:30px; height:30px; border-radius:10px; display:grid; place-items:center; color:var(--arrow);
+  transition:color .16s ease, background .16s ease, transform .16s ease}
+.app-go svg{width:18px; height:18px; display:block}
+.app:hover .app-go{color:var(--pcv); background:var(--ptv); transform:translateX(2px)}
+@media (min-width:720px){
+  .apps{grid-template-columns:1fr 1fr; gap:12px}
+  .app{padding:17px 16px; min-height:92px; gap:14px; border-radius:19px}
+  .app-ico{width:52px; height:52px; border-radius:15px}
+  .app-ico svg{width:26px; height:26px}
+  .app-name{font-size:17px}
+  .app-desc{font-size:13px; margin-top:3px}
+  .app-note{font-size:11.5px}
+  .app:first-child{grid-column:1 / -1; min-height:104px}
+  .app:first-child .app-ico{width:56px; height:56px; border-radius:16px}
+  .app:first-child .app-ico svg{width:28px; height:28px}
+  .app:first-child .app-name{font-size:19px}
+  .app:first-child .app-desc{font-size:13.5px}
+}
+.empty{margin:26px 0 8px; text-align:center; color:var(--muted); font-size:13.5px; line-height:1.6}
+
+/* ── 진안신문 한 줄 링크 ─────────────────────────────── */
+.below{display:flex; justify-content:center; margin-top:10px}
+.news-link{display:inline-flex; align-items:center; gap:3px; min-height:44px; padding:0 12px;
+  font-size:12.5px; font-weight:700; letter-spacing:-.01em; color:var(--muted); text-decoration:none; white-space:nowrap}
+.news-link:hover{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+
+/* ── 푸터 (담백하게 한 줄) ─────────────────────────────── */
+footer{margin-top:8px; padding-top:14px; border-top:1px solid var(--line); text-align:center}
+footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); letter-spacing:-.005em; line-height:1.5}
+
+/* ── 홈 화면 추가 안내 시트 ─────────────────────────────── */
+.ig-backdrop[hidden]{display:none}
+.ig-backdrop{position:fixed; inset:0; z-index:150; display:flex; align-items:flex-end; justify-content:center; background:var(--dim)}
+@media (min-width:720px){ .ig-backdrop{align-items:center; padding:20px} }
+.ig-sheet{position:relative; width:100%; max-width:480px; max-height:88dvh; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--surface); color:var(--ink); border-radius:22px 22px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -10px 40px rgba(0,0,0,.24); animation:ig-up .2s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:720px){ .ig-sheet{border-radius:22px; padding-bottom:18px} }
+@keyframes ig-up{from{transform:translateY(18px); opacity:.5} to{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){ .ig-sheet{animation:none} }
+.ig-x{position:absolute; top:10px; right:10px; width:36px; height:36px; border-radius:50%; border:1px solid var(--line); background:var(--surface-2); color:var(--ink); font-size:15px; cursor:pointer; line-height:1}
+.ig-sheet h2{margin:0 40px 6px 0; font-size:19px; font-weight:800; letter-spacing:-.025em; line-height:1.3; word-break:keep-all}
+.ig-lead{margin:0 0 12px; font-size:14px; color:var(--muted); line-height:1.45; word-break:keep-all}
+.ig-kakao{margin:0 0 12px; padding:10px 12px; border-radius:12px; background:var(--warn-bg); color:var(--warn); font-size:13px; font-weight:700; line-height:1.5; word-break:keep-all}
+.ig-steps{list-style:none; margin:0 0 12px; padding:0; display:flex; flex-direction:column; gap:8px}
+.ig-steps li{display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:14px; background:var(--surface-2); font-size:15px; line-height:1.45}
+.ig-num{flex:none; width:26px; height:26px; border-radius:50%; background:var(--btn-bg); color:var(--btn-ink); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800}
+.ig-steps b{display:block; font-weight:700; overflow-wrap:anywhere; word-break:keep-all}
+.ig-mark{display:inline-block; padding:0 6px; border-radius:7px; background:var(--surface); border:1px solid var(--line); font-weight:800; white-space:nowrap}
+.ig-sub{display:block; margin-top:2px; font-size:12.5px; color:var(--muted); font-weight:500; line-height:1.45; word-break:keep-all}
+.ig-note{margin:0 0 14px; font-size:12px; color:var(--muted); line-height:1.5; word-break:keep-all}
+.ig-actions{display:flex; align-items:center; gap:8px}
+.ig-never{flex:none; border:0; background:transparent; color:var(--muted); font-size:12.5px; font-weight:600; text-decoration:underline; text-underline-offset:2px; padding:10px 4px; cursor:pointer; font-family:inherit}
+.ig-ok{flex:1; min-height:48px; border:0; border-radius:13px; background:var(--btn-bg); color:var(--btn-ink); font-size:15px; font-weight:700; cursor:pointer; font-family:inherit}
+.ig-x:focus-visible,.ig-never:focus-visible,.ig-ok:focus-visible{outline:none; box-shadow:0 0 0 3px var(--focus)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <rect x="3" y="3" width="5.6" height="5.6" rx="1.7"/>
+        <rect x="15.4" y="3" width="5.6" height="5.6" rx="1.7"/>
+        <rect x="3" y="15.4" width="5.6" height="5.6" rx="1.7"/>
+        <rect x="15.4" y="15.4" width="5.6" height="5.6" rx="1.7"/>
+        <rect class="dot" x="9.2" y="9.2" width="5.6" height="5.6" rx="1.7"/>
+      </svg>
+    </div>
+    <div class="hero-text">
+      <h1>진안군 생활 포털</h1>
+      <p class="sub" id="heroSub">진안 생활 도구를 한곳에 모았어요</p>
+    </div>
+    <span class="count-chip" id="appCount" hidden></span>
+  </header>
+
+  <!-- 홈 화면에 추가: 슬림 바 (standalone 실행 중·다시 보지 않기 시 숨김) -->
+  <div class="install-bar" id="installBar" hidden role="region" aria-label="홈 화면에 추가">
+    <span class="ib-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 17.5h.01"/><path d="M12 7v6M9.5 9.5 12 7l2.5 2.5"/></svg></span>
+    <span class="ib-txt">앱처럼 열기<small>다음부터 한 번에 열려요</small></span>
+    <button type="button" class="ib-btn" id="installBtn">홈 화면에 추가</button>
+    <button type="button" class="ib-close" id="installBarClose" aria-label="설치 안내 닫기">✕</button>
+  </div>
+
+  <main>
+    <section class="apps" id="apps" aria-label="진안 생활 앱 목록"></section>
+    <p class="empty" id="appsEmpty" hidden>앱 목록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</p>
+
+    <div class="below">
+      <a class="news-link" id="newsLink" href="https://www.janews.co.kr/" target="_blank" rel="noopener noreferrer">진안신문 바로가기 <span aria-hidden="true">↗</span></a>
+    </div>
+  </main>
+
+  <footer>
+    <p class="org" id="orgLine">지역청년문화 사회적협동조합 해볼락</p>
+  </footer>
+</div>
+
+<!-- 홈 화면 추가 안내 시트 (아이폰·안드로이드·삼성 인터넷·카톡 인앱 2컷) -->
+<div class="ig-backdrop" id="installGuide" hidden>
+  <div class="ig-sheet" role="dialog" aria-modal="true" aria-labelledby="ig-title">
+    <button type="button" class="ig-x" data-ig-close aria-label="닫기">✕</button>
+    <h2 id="ig-title">홈 화면에 추가해서 앱처럼 쓰기</h2>
+    <p class="ig-lead" id="ig-lead">아이폰 사파리에서는 아래 두 단계면 돼요.</p>
+    <p class="ig-kakao" id="ig-kakao" hidden></p>
+    <ol class="ig-steps">
+      <li><span class="ig-num">1</span><div><b id="ig-step1"></b><span class="ig-sub" id="ig-step1sub"></span></div></li>
+      <li><span class="ig-num">2</span><div><b id="ig-step2"></b><span class="ig-sub" id="ig-step2sub"></span></div></li>
+    </ol>
+    <p class="ig-note" id="ig-note">안내가 다르게 보이면 브라우저 메뉴의 ‘홈 화면에 추가·앱 설치’를 찾아 주세요.</p>
+    <div class="ig-actions">
+      <button type="button" class="ig-never" id="ig-never">다시 보지 않기</button>
+      <button type="button" class="ig-ok" data-ig-close>확인했어요</button>
+    </div>
+  </div>
+</div>
+
+<!-- 아이콘 스프라이트 (apps.json 의 icon 이름과 ico-<이름> 으로 맞춤) -->
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="ico-bus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="3" width="16" height="15" rx="3.2"/>
+    <path d="M7 6.6h10"/>
+    <circle cx="8.2" cy="12.6" r="1.05" fill="currentColor" stroke="none"/>
+    <circle cx="15.8" cy="12.6" r="1.05" fill="currentColor" stroke="none"/>
+    <path d="M7.5 21v-3M16.5 21v-3"/>
+  </symbol>
+  <symbol id="ico-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2.5" y="5" width="19" height="14" rx="3.2"/>
+    <path d="M2.5 10h19"/>
+    <path d="M6.5 14.5h4.5"/>
+  </symbol>
+  <symbol id="ico-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3.5" y="5" width="17" height="15.5" rx="3.2"/>
+    <path d="M3.5 10h17"/>
+    <path d="M8 3v4M16 3v4"/>
+    <circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="ico-job" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="7.5" width="18" height="12.5" rx="3.2"/>
+    <path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/>
+    <path d="M3 12.5h18"/>
+  </symbol>
+  <symbol id="ico-issue" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3v18"/>
+    <circle cx="6" cy="7.5" r="2.1" fill="currentColor" stroke="none"/>
+    <circle cx="6" cy="15.5" r="2.1"/>
+    <path d="M11 7.5h7M11 15.5h7M11 11.5h4"/>
+  </symbol>
+  <symbol id="ico-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 5h6v6"/><path d="M19 5l-8 8"/><path d="M10 7H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3"/>
+  </symbol>
+  <symbol id="ico-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m9 5 7 7-7 7"/>
+  </symbol>
+</svg>
+
+<script>
+(function () {
+  'use strict';
+
+  var APPS_URL = '/apps.json';
+  var DISMISS_KEY = 'jinan-portal-install-dismissed';
+
+  var appsEl = document.getElementById('apps');
+  var emptyEl = document.getElementById('appsEmpty');
+  var countEl = document.getElementById('appCount');
+  var newsLink = document.getElementById('newsLink');
+  var heroSub = document.getElementById('heroSub');
+  var orgLine = document.getElementById('orgLine');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function iconFor(name) {
+    var id = 'ico-' + String(name || '');
+    if (!document.getElementById(id)) id = 'ico-link';
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#' + id + '"></use></svg>';
+  }
+
+  /* ───────────────────────── apps.json → 카드 렌더 ───────────────────────── */
+  function renderApps(data) {
+    var apps = (data && data.apps) || [];
+    appsEl.innerHTML = '';
+    apps.forEach(function (a, i) {
+      var el = document.createElement('a');
+      el.className = 'app';
+      el.href = a.url;
+      el.target = '_blank';
+      el.rel = 'noopener';
+      el.dataset.app = a.id || ('app-' + (i + 1));
+      el.setAttribute('aria-label', a.name + ' — ' + (a.desc || '') + ' (' + (a.host || a.url) + ')');
+      if (a.color) el.style.setProperty('--pc', a.color);
+      if (a.tint) el.style.setProperty('--pt', a.tint);
+      if (a.color_dark) el.style.setProperty('--pcd', a.color_dark);
+      if (a.tint_dark) el.style.setProperty('--ptd', a.tint_dark);
+      el.innerHTML =
+        '<span class="app-ico" aria-hidden="true">' + iconFor(a.icon) + '</span>' +
+        '<span class="app-body">' +
+          '<span class="app-name">' + esc(a.name) + '</span>' +
+          '<span class="app-desc">' + esc(a.desc || '') + '</span>' +
+          (a.note ? '<span class="app-note">' + esc(a.note) + '</span>' : '') +
+        '</span>' +
+        '<span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>';
+      appsEl.appendChild(el);
+    });
+    if (countEl) {
+      var label = (data && data.meta && data.meta.count_label) || '생활 도구';
+      countEl.textContent = label + ' ' + apps.length + '개';
+      countEl.hidden = apps.length === 0;
+    }
+    if (data && data.meta && data.meta.subtitle && heroSub) heroSub.textContent = data.meta.subtitle;
+    if (data && data.news && data.news.url && newsLink) newsLink.href = data.news.url;
+    if (data && data.news && data.news.label && newsLink) {
+      newsLink.textContent = data.news.label;
+    }
+    if (data && data.footer && orgLine) orgLine.textContent = data.footer;
+    if (apps.length === 0 && emptyEl) emptyEl.hidden = false;
+  }
+
+  fetch(APPS_URL, { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(renderApps)
+    .catch(function () {
+      if (emptyEl) emptyEl.hidden = false;
+      if (countEl) countEl.hidden = true;
+    });
+
+  /* ───────────────────────── 홈 화면에 추가 (PWA 설치) ───────────────────────── */
+  var bar = document.getElementById('installBar');
+  var btn = document.getElementById('installBtn');
+  var barClose = document.getElementById('installBarClose');
+  var guide = document.getElementById('installGuide');
+  var never = document.getElementById('ig-never');
+  var deferred = null;
+  var accepted = false;
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, txt) { var n = $(id); if (n) n.textContent = txt; }
+  function isStandalone() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches ||
+        window.matchMedia('(display-mode: fullscreen)').matches ||
+        window.matchMedia('(display-mode: minimal-ui)').matches)) return true;
+      if (window.navigator && window.navigator.standalone === true) return true;
+    } catch (e) {}
+    return false;
+  }
+  function isDismissed() {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function detect() {
+    var nav = window.navigator || {};
+    var ua = nav.userAgent || '';
+    var ios = /iphone|ipad|ipod/i.test(ua) || (nav.platform === 'MacIntel' && (nav.maxTouchPoints || 0) > 1);
+    var android = /android/i.test(ua);
+    return {
+      ios: ios, android: android,
+      kakao: /kakaotalk/i.test(ua),
+      samsung: /samsungbrowser/i.test(ua),
+      iosChrome: ios && /crios/i.test(ua),
+      iosFirefox: ios && /fxios/i.test(ua)
+    };
+  }
+  function mark(txt) { return '<span class="ig-mark">' + txt + '</span>'; }
+  function applyGuide() {
+    var d = detect();
+    var lead = '아이폰 사파리에서는 아래 두 단계면 돼요.';
+    var s1 = '화면 아래 ' + mark('공유') + ' 버튼을 누르세요.';
+    var s1s = '사파리 주소창 아래의 공유 버튼이에요.';
+    var s2 = '메뉴에서 ' + mark('홈 화면에 추가') + '를 누르세요.';
+    var s2s = '오른쪽으로 넘기면 ‘홈 화면에 추가’가 있어요. [추가]를 누르면 끝!';
+    if (d.ios) {
+      if (d.iosChrome) {
+        lead = '아이폰 크롬에서는 아래 두 단계면 돼요.';
+        s1 = '주소창 옆 ' + mark('공유') + ' 버튼을 누르세요.';
+        s1s = '크롬 주소창 오른쪽의 공유 버튼이에요.';
+        s2 = '메뉴를 아래로 내려 ' + mark('홈 화면에 추가') + '를 누르세요.';
+        s2s = '항목이 안 보이면 ‘Safari로 열기’로 연 뒤 추가해도 돼요.';
+      } else if (d.iosFirefox) {
+        lead = '아이폰 파이어폭스에서는 아래 두 단계면 돼요.';
+        s1 = mark('공유') + ' 버튼을 누르세요.';
+        s1s = '주소창 옆 공유 버튼이에요.';
+        s2 = mark('홈 화면에 추가') + '를 누르세요.';
+        s2s = '메뉴를 아래로 내리면 있어요.';
+      }
+    } else if (d.android) {
+      if (d.samsung) {
+        lead = '삼성 인터넷에서는 아래 두 단계면 돼요.';
+        s1 = '오른쪽 위 ' + mark('≡ 메뉴') + '를 누르세요.';
+        s1s = '주소창 오른쪽의 세 줄(≡) 메뉴예요.';
+        s2 = mark('홈 화면에 추가') + '를 누르세요.';
+        s2s = '‘앱 설치’라고 적혀 있을 수도 있어요.';
+      } else {
+        lead = '안드로이드 크롬·엣지에서는 아래 두 단계면 돼요.';
+        s1 = '오른쪽 위 ' + mark('⋮ 메뉴') + '를 누르세요.';
+        s1s = '엣지·일부 브라우저는 ≡ 또는 … 로 보여요.';
+        s2 = mark('앱 설치') + ' 또는 ' + mark('홈 화면에 추가') + '를 누르세요.';
+        s2s = '목록을 내리면 있어요.';
+      }
+    } else {
+      lead = 'PC 브라우저에서는 아래 두 단계면 돼요.';
+      s1 = '주소창 오른쪽의 설치 아이콘을 누르세요.';
+      s1s = '아이콘이 없으면 ⋮ 메뉴를 여세요.';
+      s2 = mark('앱 설치') + '를 누르세요.';
+      s2s = 'Chrome·Edge는 메뉴의 ‘저장 및 공유 → 앱 설치’로도 돼요.';
+    }
+    var leadEl = $('ig-lead'); if (leadEl) leadEl.textContent = lead;
+    var e1 = $('ig-step1'); if (e1) e1.innerHTML = s1;
+    var e1s = $('ig-step1sub'); if (e1s) e1s.textContent = s1s;
+    var e2 = $('ig-step2'); if (e2) e2.innerHTML = s2;
+    var e2s = $('ig-step2sub'); if (e2s) e2s.textContent = s2s;
+    var kakao = $('ig-kakao');
+    if (kakao) {
+      if (d.kakao) {
+        kakao.hidden = false;
+        kakao.textContent = d.ios
+          ? '카카오톡 안에서 여셨다면 오른쪽 위 ⋯ 메뉴 → ‘Safari로 열기’를 먼저 눌러 주세요.'
+          : '카카오톡 안에서 여셨다면 오른쪽 위 ⋯ 메뉴 → ‘Chrome으로 열기’(또는 ‘다른 브라우저로 열기’)를 먼저 눌러 주세요.';
+      } else kakao.hidden = true;
+    }
+  }
+  function openGuide() {
+    if (!guide) return;
+    applyGuide();
+    guide.hidden = false;
+    var ok = guide.querySelector('.ig-ok');
+    if (ok && ok.focus) { try { ok.focus(); } catch (e) {} }
+  }
+  function closeGuide() { if (guide) guide.hidden = true; }
+  function refresh() {
+    var show = !isStandalone() && !accepted && (!!deferred || !isDismissed());
+    if (bar) bar.hidden = !show;
+  }
+  function dismiss() {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+    closeGuide();
+    refresh();
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    deferred = e;
+    refresh();
+  });
+  window.addEventListener('appinstalled', function () {
+    deferred = null; accepted = true; closeGuide(); refresh();
+  });
+  if (btn) btn.addEventListener('click', function () {
+    if (deferred && typeof deferred.prompt === 'function') {
+      var p = deferred; deferred = null;
+      try {
+        var r = p.prompt();
+        if (r && typeof r.catch === 'function') r.catch(function () {});
+        var c = p.userChoice;
+        if (c && typeof c.then === 'function') {
+          c.then(function (ch) { if (ch && ch.outcome === 'accepted') accepted = true; refresh(); }, function () { refresh(); });
+        } else refresh();
+      } catch (err) { refresh(); openGuide(); }
+    } else {
+      openGuide();
+    }
+  });
+  if (barClose) barClose.addEventListener('click', dismiss);
+  if (never) never.addEventListener('click', dismiss);
+  if (guide) guide.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('[data-ig-close]')) closeGuide();
+    else if (t === guide) closeGuide();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && guide && !guide.hidden) closeGuide();
+  });
+  try {
+    var mq = window.matchMedia && window.matchMedia('(display-mode: standalone)');
+    if (mq && mq.addEventListener) mq.addEventListener('change', refresh);
+    else if (mq && mq.addListener) mq.addListener(refresh);
+  } catch (e) {}
+  refresh();
+
+  /* 데스크톱(≥720px)에서는 설치 버튼을 헤더 오른쪽에 컴팩트하게 둔다 */
+  (function () {
+    var hero = document.querySelector('.hero');
+    var heroText = document.querySelector('.hero-text');
+    var mainEl = document.querySelector('main');
+    if (!hero || !bar || !heroText || !mainEl) return;
+    function place() {
+      var desktop = window.matchMedia && window.matchMedia('(min-width: 720px)').matches;
+      if (desktop) {
+        if (bar.parentNode !== hero) hero.appendChild(bar);
+      } else if (bar.nextElementSibling !== mainEl || bar.parentNode !== mainEl.parentNode) {
+        mainEl.parentNode.insertBefore(bar, mainEl);
+      }
+    }
+    window.addEventListener('resize', place);
+    place();
+  })();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "진안군 생활 포털",
+  "short_name": "진안 포털",
+  "description": "진안 버스·빠망아 도와줘!·진안 달력·진안 구인·지원·진안 현안 추적을 한곳에 모은 진안군 생활 포털",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ko",
+  "dir": "ltr",
+  "background_color": "#F7F8FA",
+  "theme_color": "#F7F8FA",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

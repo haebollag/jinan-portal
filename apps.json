@@ -1,0 +1,76 @@
+{
+  "meta": {
+    "title": "진안군 생활 포털",
+    "subtitle": "진안 생활 도구를 한곳에 모았어요",
+    "count_label": "생활 도구",
+    "updated_at": "2026-12-26"
+  },
+  "apps": [
+    {
+      "id": "bus",
+      "name": "진안 버스",
+      "desc": "진안군 버스 시간표·노선·정류장 검색",
+      "url": "https://bus.jin-an.kr",
+      "host": "bus.jin-an.kr",
+      "icon": "bus",
+      "color": "#B45309",
+      "tint": "#FBF1E1",
+      "color_dark": "#F2C078",
+      "tint_dark": "#35260F"
+    },
+    {
+      "id": "pay",
+      "name": "빠망아 도와줘!",
+      "desc": "빠망카드 가맹점 466곳 찾기",
+      "url": "https://pay.jin-an.kr",
+      "host": "pay.jin-an.kr",
+      "icon": "card",
+      "color": "#15803D",
+      "tint": "#E6F5EB",
+      "color_dark": "#7BD69A",
+      "tint_dark": "#13291B",
+      "note": "픽앤고 님 제작 · 허락 받아 연결"
+    },
+    {
+      "id": "calendar",
+      "name": "진안 달력",
+      "desc": "축제·체험·교육·주민참여 일정",
+      "url": "https://calendar.jin-an.kr",
+      "host": "calendar.jin-an.kr",
+      "icon": "calendar",
+      "color": "#E0491B",
+      "tint": "#FFF0E9",
+      "color_dark": "#FF9C72",
+      "tint_dark": "#3A1E12"
+    },
+    {
+      "id": "apply",
+      "name": "진안 구인·지원",
+      "desc": "동네 구인공고와 지원사업 마감 D-day",
+      "url": "https://apply.jin-an.kr",
+      "host": "apply.jin-an.kr",
+      "icon": "job",
+      "color": "#2563EB",
+      "tint": "#ECF3FF",
+      "color_dark": "#8AB4FF",
+      "tint_dark": "#15233C"
+    },
+    {
+      "id": "issue",
+      "name": "진안 현안 추적",
+      "desc": "공식 기록·보도 출처 기반 타임라인",
+      "url": "https://issue.jin-an.kr",
+      "host": "issue.jin-an.kr",
+      "icon": "issue",
+      "color": "#4F46E5",
+      "tint": "#EEF0FE",
+      "color_dark": "#A5B4FC",
+      "tint_dark": "#1E2140"
+    }
+  ],
+  "news": {
+    "label": "진안신문 바로가기 ↗",
+    "url": "https://www.janews.co.kr/"
+  },
+  "footer": "지역청년문화 사회적협동조합 해볼락"
+}
