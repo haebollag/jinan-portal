@@ -3,23 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>진안군 생활 포털 · jin-an.kr</title>
-<meta name="description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 따라가기 — 진안 생활에 필요한 웹앱을 한곳에 모은 생활 포털(jin-an.kr)">
+<title>진안군 생활 포털 | 진안 버스·행사·구인·빠망카드</title>
+<meta name="description" content="진안군 버스 시간표·노선·정류장, 축제·교육·주민참여 일정, 구인·지원사업, 지역 현안, 빠망카드 가맹점 찾기를 한곳에서 제공하는 진안 생활 포털입니다.">
+<meta name="google-site-verification" content="SD6LQiXMehUgBr_NedN40uGBXfU4yDflLx4H6gg1f5Q">
 <meta name="theme-color" content="#F6F2E6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1B18" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://jin-an.kr/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"진안군 생활 포털","alternateName":"진안 생활 포털","url":"https://jin-an.kr/","inLanguage":"ko-KR","description":"진안군 버스 시간표·노선·정류장, 축제·교육·주민참여 일정, 구인·지원사업, 지역 현안, 빠망카드 가맹점 찾기를 한곳에서 제공하는 진안 생활 포털입니다.","publisher":{"@type":"Organization","name":"지역청년문화 사회적협동조합 해볼락","url":"https://www.haebollag.com/"}}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="진안군 생활 포털">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="진안군 생활 포털 · jin-an.kr">
-<meta property="og:description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 따라가기를 한곳에 모은 생활 포털">
+<meta property="og:title" content="진안군 생활 포털 | 진안 버스·행사·구인·빠망카드">
+<meta property="og:description" content="진안군 버스 시간표·노선·정류장, 축제·교육·주민참여 일정, 구인·지원사업, 지역 현안, 빠망카드 가맹점 찾기를 한곳에서 제공하는 진안 생활 포털입니다.">
 <meta property="og:url" content="https://jin-an.kr/">
 <meta property="og:image" content="https://jin-an.kr/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="진안군 생활 포털 · jin-an.kr">
-<meta name="twitter:description" content="진안 버스, 빠망아 도와줘!, 진안 달력, 진안 구인·지원, 진안 현안 따라가기를 한곳에 모은 생활 포털">
+<meta name="twitter:title" content="진안군 생활 포털 | 진안 버스·행사·구인·빠망카드">
+<meta name="twitter:description" content="진안군 버스 시간표·노선·정류장, 축제·교육·주민참여 일정, 구인·지원사업, 지역 현안, 빠망카드 가맹점 찾기를 한곳에서 제공하는 진안 생활 포털입니다.">
 <meta name="twitter:image" content="https://jin-an.kr/og-image.png">
 <link rel="manifest" href="/manifest.json?v=2">
 <link rel="shortcut icon" href="/favicon.ico?v=2">
@@ -235,7 +237,7 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
       <h1>진안군 생활 포털</h1>
       <p class="sub" id="heroSub">진안 생활 도구를 한곳에 모았어요</p>
     </div>
-    <span class="count-chip" id="appCount" hidden></span>
+    <span class="count-chip" id="appCount">생활 도구 5개</span>
   </header>
 
   <!-- 홈 화면에 추가: 슬림 바 (standalone 실행 중·다시 보지 않기 시 숨김) -->
@@ -247,7 +249,34 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
   </div>
 
   <main>
-    <section class="apps" id="apps" aria-label="진안 생활 앱 목록"></section>
+    <section class="apps" id="apps" aria-label="진안 생활 앱 목록">
+      <!-- apps.json의 초기 스냅샷: 검색 및 네트워크 오류 시에도 링크 사용 가능. 데이터 변경 시 함께 갱신. -->
+      <a class="app" href="https://bus.jin-an.kr" target="_blank" rel="noopener" data-app="bus" style="--i:0;--pc:#B45309;--pt:#FBF1E1;--pcd:#F2C078;--ptd:#35260F" aria-label="진안 버스 — 진안군 버스 시간표·노선·정류장 검색 (bus.jin-an.kr)">
+        <span class="app-ico" aria-hidden="true"><img class="app-ico-img" src="/assets/icon-bus.webp" alt="" decoding="async"></span>
+        <span class="app-body"><span class="app-name">진안 버스</span><span class="app-desc">진안군 버스 시간표·노선·정류장 검색</span></span>
+        <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>
+      </a>
+      <a class="app" href="https://calendar.jin-an.kr" target="_blank" rel="noopener" data-app="calendar" style="--i:1;--pc:#E0491B;--pt:#FFF0E9;--pcd:#FF9C72;--ptd:#3A1E12" aria-label="진안 달력 — 축제·체험·교육·주민참여 일정 (calendar.jin-an.kr)">
+        <span class="app-ico" aria-hidden="true"><img class="app-ico-img" src="/assets/icon-calendar.webp" alt="" decoding="async"></span>
+        <span class="app-body"><span class="app-name">진안 달력</span><span class="app-desc">축제·체험·교육·주민참여 일정</span></span>
+        <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>
+      </a>
+      <a class="app" href="https://apply.jin-an.kr" target="_blank" rel="noopener" data-app="apply" style="--i:2;--pc:#2563EB;--pt:#ECF3FF;--pcd:#8AB4FF;--ptd:#15233C" aria-label="진안 구인·지원 — 동네 구인공고와 지원사업 마감 D-day (apply.jin-an.kr)">
+        <span class="app-ico" aria-hidden="true"><img class="app-ico-img" src="/assets/icon-apply.webp" alt="" decoding="async"></span>
+        <span class="app-body"><span class="app-name">진안 구인·지원</span><span class="app-desc">동네 구인공고와 지원사업 마감 D-day</span></span>
+        <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>
+      </a>
+      <a class="app" href="https://issue.jin-an.kr" target="_blank" rel="noopener" data-app="issue" style="--i:3;--pc:#4F46E5;--pt:#EEF0FE;--pcd:#A5B4FC;--ptd:#1E2140" aria-label="진안 현안 따라가기 — 공식 기록·보도 출처 기반 타임라인 (issue.jin-an.kr)">
+        <span class="app-ico" aria-hidden="true"><img class="app-ico-img" src="/assets/icon-issue.webp" alt="" decoding="async"></span>
+        <span class="app-body"><span class="app-name">진안 현안 따라가기</span><span class="app-desc">공식 기록·보도 출처 기반 타임라인</span></span>
+        <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>
+      </a>
+      <a class="app" href="https://pay.jin-an.kr" target="_blank" rel="noopener" data-app="pay" style="--i:4;--pc:#15803D;--pt:#E6F5EB;--pcd:#7BD69A;--ptd:#13291B" aria-label="빠망아 도와줘! — 빠망카드 가맹점 466곳 찾기 (pay.jin-an.kr)">
+        <span class="app-ico" aria-hidden="true"><img class="app-ico-img" src="/assets/icon-pay.webp" alt="" decoding="async"></span>
+        <span class="app-body"><span class="app-name">빠망아 도와줘!</span><span class="app-desc">빠망카드 가맹점 466곳 찾기</span><span class="app-note">픽앤고 님 제작</span></span>
+        <span class="app-go" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ico-chevron"></use></svg></span>
+      </a>
+    </section>
     <p class="empty" id="appsEmpty" hidden>앱 목록을 불러오지 못했어요.<br>잠시 뒤 다시 열어 주세요.</p>
   </main>
 
@@ -393,6 +422,8 @@ footer .org{margin:0; font-size:11.5px; font-weight:600; color:var(--muted); let
     .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(renderApps)
     .catch(function () {
+      // 네트워크 오류 시 초기 HTML의 앱 목록을 그대로 유지한다.
+      if (appsEl.querySelector('.app')) return;
       if (emptyEl) emptyEl.hidden = false;
       if (countEl) countEl.hidden = true;
     });
