@@ -14,7 +14,7 @@
 | `calendar` | 진안 달력 | <https://calendar.jin-an.kr> | 축제·체험·교육·주민참여 일정 | `icon-calendar.webp` | `#E0491B` 코랄 |
 | `apply` | 진안 구인·지원 | <https://apply.jin-an.kr> | 동네 구인공고와 지원사업 마감 D-day | `icon-apply.webp` | `#2563EB` 파랑 |
 | `issue` | 진안 현안 따라가기 | <https://issue.jin-an.kr> | 공식 기록·보도 출처 기반 타임라인 | `icon-issue.webp` | `#4F46E5` 인디고 |
-| `pay` | 빠망아 도와줘! | <https://pay.jin-an.kr> | 빠망카드 가맹점 466곳 찾기 · **픽앤고 님 제작 · 허락 받아 연결** | `icon-pay.webp` | `#15803D` 초록 |
+| `pay` | 빠망아 도와줘! | <https://pay.jin-an.kr> | 빠망카드 가맹점 466곳 찾기 · **픽앤고 님 제작** | `icon-pay.webp` | `#15803D` 초록 |
 
 - 카드 순서: `진안 버스` → `진안 달력` → `진안 구인·지원` → `진안 현안 따라가기` → `빠망아 도와줘!`(맨 아래)
 - 상단 시그니처 배너: `assets/hero-jinan-clay.webp` (2048×410, 5:1, WebP q=88) — 백승열 님이 뽑은 수제 클레이 파노라마 원본 그대로, 모바일 390px에서도 5개 오브젝트가 잘리지 않고 전체가 보임
@@ -28,7 +28,7 @@ apps.json                  수록 앱 데이터 (여기만 고치면 화면이 �
 assets/hero-jinan-clay.webp  버터 크림 클레이 5:1 파노라마 배너 (2048×410)
 assets/icon-{bus,pay,calendar,apply,issue}.webp  정사각 256×256 클레이 크롭 아이콘 5종
 assets/logo-portal.webp    상단 헤더 로고 256×256 (2:1 원본 오른쪽 절반 — 마이산 마을집)
-manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v5)
+manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v6)
 staticwebapp.config.json   Azure SWA 캐시·보안 헤더(CSP·HSTS·nosniff 등)
 icon-192/512/maskable      PWA 아이콘 5종 (maskable 512 = 버터 크림 여백 12% · apple 180 · favicon 32) + og-image.png
 scripts/make_clay_assets.py  클레이 배너·아이콘 5종·crop_check·OG 이미지 생성 (Pillow)
@@ -104,11 +104,12 @@ LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu python3 test/
 python3 test/verify_live.py
 ```
 
-- 로컬: `test/local_run.log` — **391 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v5 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 5종 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0
+- 로컬: `test/local_run.log` — **393 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v6 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 5종 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0
 - 라이브: `test/live_run.log` — **225 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종+로고/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지, 라이브 아이콘 5종 치수·maskable 12% 여백
 - 변경 기록(2026-12-26): 카드 순서를 `진안 버스 → 진안 달력 → 진안 구인·지원 → 진안 현안 따라가기 → 빠망아 도와줘!`로 변경, 하단 뉴스 링크 영역 삭제, sw 캐시 v3 · feat `7bcef87` · 라이브 176 PASS
 - 변경 기록(2026-12-26 08:35): 상단 로고(기본 점박이 SVG → `assets/logo-portal.webp` 라운드 쿠션 타일) · PWA 아이콘 5종을 새 클레이(마이산 마을집)로 교체 · sw 캐시 **v4** · feat `bc3f09b` · Actions `51864818375` 성공 · 로컬 391 PASS / 라이브 216 PASS
 - 이름 통일(2026-12-26): `issue` 카드 이름을 **`진안 현안 따라가기`**로 바꿈(apps.json·meta description·OG·twitter 설명·manifest 설명) · sw 캐시 **v5** · feat `c087b79` · Actions `51866965623` 성공 · 로컬 391 PASS / 라이브 225 PASS · 이름 390·1280에서 1줄·말줄임 없음 검사 추가 · 스크린샷 `preview/live_portal_renamed_mobile.png` (390×844)
+- 카드 문구 정리(2026-12-26): `빠망아 도와줘!` 카드 note **`픽앤고 님 제작 · 허락 받아 연결` → `픽앤고 님 제작`** (apps.json note·README·테스트 문구, `허락 받아 연결` 잔여 0건 검사 추가) · sw 캐시 **v6** · 로컬 393 PASS / 라이브 이후 기록
 - 증거 스크린샷(라이브): `preview/live_portal_renamed_mobile.png`, `preview/live_portal_new_logo_mobile.png`, `live_butter_mobile.png`, `live_butter_mobile_reordered.png`, `live_butter_mobile_dark.png`, `live_butter_desktop.png`, `live_butter_install_sheet.png`, `preview/portal_logos_crop_check.png`, `preview/crop_check.png`
 
 ## 배포

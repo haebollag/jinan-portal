@@ -166,7 +166,7 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v5" in swl and "jinan-portal-v4" not in swl, "sw.js 캐시 버전 v5")
+    t.ok("jinan-portal-v6" in swl and "jinan-portal-v5" not in swl, "sw.js 캐시 버전 v6")
     t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
@@ -287,7 +287,7 @@ def main():
                 samp = page.evaluate("""() => { const img = document.getElementById('heroBanner'); const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0); const W = img.naturalWidth; return [[2,2],[W-3,2],[Math.floor(W/2),2],[2,40],[W-3,40]].map(([x,y]) => Array.from(g.getImageData(x,y,1,1).data).slice(0,3)); }""")
                 md = max(max(abs(p[k] - v) for k, v in enumerate((246, 242, 230))) for p in samp)
                 t.ok(md <= 8, f"[{name}] 배너 상단 크림 = 페이지 배경 이음새 없음 (최대 채널차 {md})")
-            t.ok("픽앤고 님 제작 · 허락 받아 연결" in page.inner_text(".app[data-app=\"pay\"]"), f"[{name}] 픽앤고 표기")
+            t.ok("픽앤고 님 제작" in page.inner_text(".app[data-app=\"pay\"]") and "허락 받아 연결" not in page.inner_text("body"), f"[{name}] 픽앤고 표기 · 허락 받아 연결 0")
             t.ok("진안읍 사용 불가" not in page.inner_text("body"), f"[{name}] 금지 문구 없음")
             t.ok(page.locator("footer").inner_text().strip() == "지역청년문화 사회적협동조합 해볼락", f"[{name}] 푸터")
             t.ok(page.locator("#newsLink").count() == 0, f"[{name}] 진안신문 링크 없음")

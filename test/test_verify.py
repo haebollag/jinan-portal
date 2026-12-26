@@ -17,7 +17,7 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v5 등록·활성·assets 캐시, 헤더 로고 이미지 타일
+  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v6 등록·활성·assets 캐시, 헤더 로고 이미지 타일
 """
 import functools
 import json
@@ -52,7 +52,7 @@ EXPECTED = [
     ("pay", "빠망아 도와줘!", "빠망카드 가맹점 466곳 찾기", "https://pay.jin-an.kr",
      "/assets/icon-pay.webp", "rgb(21, 128, 61)", "rgb(230, 245, 235)", "rgb(123, 214, 154)", "rgb(19, 41, 27)", "ico-card"),
 ]
-PAY_NOTE = "픽앤고 님 제작 · 허락 받아 연결"
+PAY_NOTE = "픽앤고 님 제작"
 FORBIDDEN = "진안읍 사용 불가"
 FOOTER = "지역청년문화 사회적협동조합 해볼락"
 HERO = "/assets/hero-jinan-clay.webp"
@@ -175,6 +175,7 @@ def main():
     t.ok("진안읍" not in raw_all, "'진안읍' 언급 없음")
     t.ok("진안신문" not in raw_all and "janews" not in raw_all, "진안신문 링크·문구 0건(삭제)")
     t.ok("픽앤고" in raw_all, "'픽앤고' 표기 존재")
+    t.ok("허락 받아 연결" not in raw_all, "'허락 받아 연결' 문구 0건(제거)")
     html_raw = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
     low = html_raw.lower()
     # 한지/종이 질감·노이즈 0% — SVG 필터 그레인, 노이즈 이미지, 반복 패턴 질감 금지
@@ -396,7 +397,8 @@ def main():
             t.ok(cs["anim"] == "clay-rise", f"[{aid}] 등장 애니메이션 clay-rise ({cs['anim']})")
             t.ok(cs["delay"] == f"{0.07 + i * 0.06:.2f}s", f"[{aid}] 스태거 지연 {0.07 + i * 0.06:.2f}s ({cs['delay']})")
         pay = page.locator('.app[data-app="pay"]')
-        t.ok(PAY_NOTE in pay.inner_text(), "빠망아 도와줘! 카드에 '픽앤고 님 제작 · 허락 받아 연결'")
+        t.ok(PAY_NOTE in pay.inner_text(), "빠망아 도와줘! 카드에 '픽앤고 님 제작'")
+        t.ok("허락 받아 연결" not in page.inner_text("body") and "허락" not in pay.inner_text(), "빠망아 도와줘! 카드에 '허락' 문구 없음")
         t.ok(pay.locator(".app-note").inner_text().strip() == PAY_NOTE, "note 정확 문구")
         t.ok(pay.locator(".app-note").is_visible(), "note 보임")
         t.ok(pay.locator(".app-note").evaluate("e => getComputedStyle(e).color") == "rgb(21, 128, 61)", "note 포인트 컬러(라이트)")
@@ -640,7 +642,7 @@ def main():
         ctx.close()
 
         # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v5)")
+        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v6)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
                     "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png", "/sw.js", "/apps.json",
@@ -656,7 +658,7 @@ def main():
         t.ok(mf["theme_color"] == BUTTER and mf["background_color"] == BUTTER, f"manifest theme/background {BUTTER} ({mf['theme_color']}/{mf['background_color']})")
         t.ok(len(mf["icons"]) == 3 and any(i["purpose"] == "maskable" for i in mf["icons"]), "manifest 아이콘 3종(any 2 + maskable)")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v5" in swtxt and "jinan-portal-v4" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v5·no-store")
+        t.ok("jinan-portal-v6" in swtxt and "jinan-portal-v5" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v6·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
         page.wait_for_timeout(1500)
         sw_state = page.evaluate("""async () => {
@@ -668,7 +670,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v5"] and sw_state["cached"] >= 16, f"캐시 v5에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v6"] and sw_state["cached"] >= 16, f"캐시 v6에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 
