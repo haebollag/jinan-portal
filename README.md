@@ -109,7 +109,7 @@ python3 test/verify_live.py
 - 변경 기록(2026-12-26): 카드 순서를 `진안 버스 → 진안 달력 → 진안 구인·지원 → 진안 현안 따라가기 → 빠망아 도와줘!`로 변경, 하단 뉴스 링크 영역 삭제, sw 캐시 v3 · feat `7bcef87` · 라이브 176 PASS
 - 변경 기록(2026-12-26 08:35): 상단 로고(기본 점박이 SVG → `assets/logo-portal.webp` 라운드 쿠션 타일) · PWA 아이콘 5종을 새 클레이(마이산 마을집)로 교체 · sw 캐시 **v4** · feat `bc3f09b` · Actions `51864818375` 성공 · 로컬 391 PASS / 라이브 216 PASS
 - 이름 통일(2026-12-26): `issue` 카드 이름을 **`진안 현안 따라가기`**로 바꿈(apps.json·meta description·OG·twitter 설명·manifest 설명) · sw 캐시 **v5** · feat `c087b79` · Actions `51866965623` 성공 · 로컬 391 PASS / 라이브 225 PASS · 이름 390·1280에서 1줄·말줄임 없음 검사 추가 · 스크린샷 `preview/live_portal_renamed_mobile.png` (390×844)
-- 카드 문구 정리(2026-12-26): `빠망아 도와줘!` 카드 note **`픽앤고 님 제작 · 허락 받아 연결` → `픽앤고 님 제작`** (apps.json note·README·테스트 문구, `허락 받아 연결` 잔여 0건 검사 추가) · sw 캐시 **v6** · 로컬 393 PASS / 라이브 이후 기록
+- 카드 문구 정리(2026-12-26): `빠망아 도와줘!` 카드 note **`픽앤고 님 제작 · 허락 받아 연결` → `픽앤고 님 제작`** (apps.json note·README·테스트 문구, `허락 받아 연결` 잔여 0건 검사 추가) · sw 캐시 **v6** · feat `e606c79` · Actions `51869420837` 성공 · 로컬 393 PASS / 라이브 225 PASS
 - 증거 스크린샷(라이브): `preview/live_portal_renamed_mobile.png`, `preview/live_portal_new_logo_mobile.png`, `live_butter_mobile.png`, `live_butter_mobile_reordered.png`, `live_butter_mobile_dark.png`, `live_butter_desktop.png`, `live_butter_install_sheet.png`, `preview/portal_logos_crop_check.png`, `preview/crop_check.png`
 
 ## 배포
