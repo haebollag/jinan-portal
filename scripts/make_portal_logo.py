@@ -12,6 +12,8 @@
   icon-maskable-512.png          버터 크림(#F6F2E6) 배경 + 내용 76% (사방 12% 세이프 존)
   apple-touch-icon.png           180×180 불투명 풀블리드
   favicon-32.png                 32×32 라운드
+  favicon-16.png                 16×16 라운드 (탭 파비콘)
+  favicon.ico                    16/32/48 멀티사이즈 ICO (루트 기본 파비콘)
   preview/portal_logos_crop_check.png  두 아이콘 크롭 비교 시트 (왼쪽=업무포털 · 오른쪽=진안 포털)
 를 만든다.
 
@@ -138,6 +140,9 @@ def make_icons(master, target):
     maskable(master, 512, target).save(os.path.join(ROOT, "icon-maskable-512.png"))
     master.resize((180, 180), Image.LANCZOS).convert("RGB").save(os.path.join(ROOT, "apple-touch-icon.png"))
     rounded_rgba(master, 32).save(os.path.join(ROOT, "favicon-32.png"))
+    rounded_rgba(master, 16).save(os.path.join(ROOT, "favicon-16.png"))
+    rounded_rgba(master, 48).save(os.path.join(ROOT, "favicon.ico"), format="ICO",
+                                  sizes=[(16, 16), (32, 32), (48, 48)])
 
 
 def make_sheet(portal_master, work_master, wm_before, wm_after):
@@ -247,7 +252,7 @@ def main():
                            p256[:, :4].reshape(-1, 3), p256[:, -4:].reshape(-1, 3)])
     print("edge median", np.median(edge, axis=0).round(1), "target", BUTTER)
     print("made", os.path.relpath(lp, ROOT), os.path.getsize(lp), "B ·", portal.size, "master")
-    print("made icons: icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon-32.png")
+    print("made icons: icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png, favicon-32.png, favicon-16.png, favicon.ico")
     print("made sheet:", os.path.relpath(sheet, ROOT))
 
 

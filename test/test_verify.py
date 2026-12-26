@@ -5,7 +5,7 @@
   1. apps.json 데이터 — 수록 앱 5개, 이름·설명·URL·클레이 아이콘 img, 빠망아 도와줘! 원 제작자 표기,
      금지 문구('진안읍 사용 불가'·'진안읍') 0건, 진안신문 링크 0건(삭제), 푸터 문구, OG 메타, 종이 노이즈/그레인 없음
   2. 클레이 에셋 — hero-jinan-clay.webp 2048×410 · 아이콘 5종 256×256 · og-image.png 1200×630 ·
-     로고 logo-portal.webp 256×256(워터마크 자리 잔여 0) · PWA 아이콘 5종(192/512/maskable 512/apple 180/favicon 32)
+     로고 logo-portal.webp 256×256(워터마크 자리 잔여 0) · PWA 아이콘 6종(192/512/maskable 512/apple 180/favicon 32·16)+favicon.ico(16/32/48)
      — maskable 사방 12% 버터 크림 여백 + 원형 세이프존(반지름 204.8) 안
   3. 모바일 390×844 라이트 — 버터 크림 배경(#F6F2E6), 배너 이음새(이미지 상단 픽셀 ≈ 배경색)·
      배너 전체 표시(잘림 0), 5개 카드(클레이 아이콘·href·색·노트)·스태거 모션·눌림 scale(.98)·
@@ -17,7 +17,7 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color)·아이콘 5종·OG 200, 서비스워커 v6 등록·활성·assets 캐시, 헤더 로고 이미지 타일
+  9. PWA — manifest(버터 크림 theme_color·아이콘 ?v=2)·아이콘 6종+ICO·OG 200, 서비스워커 v7 등록·활성·assets 캐시, 헤더 로고 이미지 타일
 """
 import functools
 import json
@@ -258,7 +258,7 @@ def main():
 
     for fn, sz, opaque in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
                            ("icon-maskable-512.png", 512, True), ("apple-touch-icon.png", 180, True),
-                           ("favicon-32.png", 32, False)]:
+                           ("favicon-32.png", 32, False), ("favicon-16.png", 16, False)]:
         ip = os.path.join(ROOT, fn)
         ic = Image.open(ip)
         t.ok(ic.size == (sz, sz) and ic.format == "PNG", f"PWA 아이콘 {fn} {sz}×{sz} PNG ({ic.size}, {ic.format})")
@@ -272,6 +272,21 @@ def main():
         t.ok(max(abs(top[k] - butter_rgb[k]) for k in range(3)) <= 8, f"{fn} 위 여백 버터 크림 ({top})")
         ctr = ia.convert("RGB").getpixel((sz // 2, sz // 2))
         t.ok(max(abs(ctr[k] - butter_rgb[k]) for k in range(3)) > 25, f"{fn} 가운데 오브젝트 ({ctr})")
+    ico = Image.open(os.path.join(ROOT, "favicon.ico"))
+    t.ok(ico.format == "ICO" and ico.info.get("sizes") == {(16, 16), (32, 32), (48, 48)}, f"favicon.ico 16/32/48 멀티사이즈 ICO ({ico.format}, {ico.info.get('sizes')})")
+    ico.size = (16, 16); ico.load()
+    t.ok(ico.convert("RGBA").getpixel((0, 0))[3] == 0 and ico.convert("RGBA").getpixel((8, 8))[3] == 255, "favicon.ico 16px 라운드(모서리 투명)")
+    # 파비콘 캐시버스터: index.html 모든 아이콘·manifest 링크에 ?v=2
+    ih = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    t.ok(all(s in ih for s in ['href="/favicon.ico?v=2"', 'href="/favicon-32.png?v=2"', 'href="/favicon-16.png?v=2"',
+                               'href="/apple-touch-icon.png?v=2"', 'href="/manifest.json?v=2"']),
+         "index.html 아이콘·manifest link ?v=2 캐시버스터")
+    t.ok(all(s not in ih for s in ['href="/favicon-32.png"', 'href="/apple-touch-icon.png"', 'href="/manifest.json"',
+                                   '"/icon.svg"', '"favicon.svg"']),
+         "index.html 옛 무버전 아이콘·SVG 참조 없음")
+    mfj = json.loads(open(os.path.join(ROOT, "manifest.json"), encoding="utf-8").read())
+    t.ok([i["src"] for i in mfj["icons"]] == ["/icon-192.png?v=2", "/icon-512.png?v=2", "/icon-maskable-512.png?v=2"],
+         f"manifest icons src ?v=2 ({[i['src'] for i in mfj['icons']]})")
     mk = Image.open(os.path.join(ROOT, "icon-maskable-512.png")).convert("RGB")
     t.ok(all(max(abs(mk.getpixel(xy)[k] - butter_rgb[k]) for k in range(3)) <= 2
              for xy in [(8, 256), (256, 8), (503, 256), (256, 503), (60, 256), (256, 60)]),
@@ -642,10 +657,10 @@ def main():
         ctx.close()
 
         # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v6)")
+        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v7)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
-                    "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png", "/sw.js", "/apps.json",
+                    "/apple-touch-icon.png", "/favicon-32.png", "/favicon-16.png", "/favicon.ico", "/og-image.png", "/sw.js", "/apps.json",
                     "/assets/logo-portal.webp", HERO] + [e[4] for e in EXPECTED]:
             r = page.request.get(BASE + pth)
             t.ok(r.status == 200, f"{pth} 200 ({r.status})")
@@ -657,9 +672,15 @@ def main():
         t.ok(mf["display"] == "standalone" and mf["start_url"] == "/", "manifest standalone·start_url")
         t.ok(mf["theme_color"] == BUTTER and mf["background_color"] == BUTTER, f"manifest theme/background {BUTTER} ({mf['theme_color']}/{mf['background_color']})")
         t.ok(len(mf["icons"]) == 3 and any(i["purpose"] == "maskable" for i in mf["icons"]), "manifest 아이콘 3종(any 2 + maskable)")
+        t.ok(all(i["src"].endswith("?v=2") for i in mf["icons"]), f"manifest 아이콘 src ?v=2 캐시버스터 ({[i['src'] for i in mf['icons']]})")
+        hd = page.evaluate("() => [...document.querySelectorAll('link[rel*=icon]')].map(l => l.getAttribute('href'))")
+        t.ok(hd == ["/favicon.ico?v=2", "/favicon-32.png?v=2", "/favicon-16.png?v=2", "/apple-touch-icon.png?v=2"], f"head 아이콘 link 4종 ?v=2 ({hd})")
+        t.ok(page.get_attribute("link[rel=manifest]", "href") == "/manifest.json?v=2", "manifest link ?v=2")
+        t.ok(page.evaluate("() => [...document.querySelectorAll('link[rel*=icon]')].every(l => l.href.startsWith(location.origin)) "), "head 아이콘 link 모두 same-origin")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v6" in swtxt and "jinan-portal-v5" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v6·no-store")
+        t.ok("jinan-portal-v7" in swtxt and "jinan-portal-v6" not in swtxt and "jinan-portal-v5" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v7·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
+        t.ok(all(s in swtxt for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "서비스워커 SHELL에 파비콘 ?v=2 4종")
         page.wait_for_timeout(1500)
         sw_state = page.evaluate("""async () => {
             const reg = await navigator.serviceWorker.getRegistration();
@@ -670,7 +691,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v6"] and sw_state["cached"] >= 16, f"캐시 v6에 셸+클레이+로고 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v7"] and sw_state["cached"] >= 19, f"캐시 v7에 셸+클레이+로고+파비콘 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

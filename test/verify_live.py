@@ -2,8 +2,9 @@
 """진안군 생활 포털 라이브 검증 — https://jin-an.kr
 
   1. TLS 인증서 CN/SAN/유효기간 · http→https 리다이렉트 · HTTP 200 · 보안 헤더
-  2. index.html·apps.json·manifest.json·sw.js·아이콘 5종·og-image·클레이 에셋 6종+로고 200 · 로컬과 sha256 일치
-     + 헤더 로고 타일(logo-portal.webp) · PWA 아이콘 5종(192/512/maskable/apple/favicon) 실제 치수·maskable 12% 여백
+  2. index.html·apps.json·manifest.json·sw.js·아이콘 6종+favicon.ico·og-image·클레이 에셋 6종+로고 200 · 로컬과 sha256 일치
+     + 헤더 로고 타일(logo-portal.webp) · PWA 아이콘 6종(192/512/maskable/apple/favicon 32·16)+ICO 실제 치수·maskable 12% 여백
+     + 파비콘 교체 검증: head 아이콘 link·manifest src 모두 ?v=2, 옛 SVG/무버전 참조 0, live favicons 비교 시트 preview/live_favicons_check.png
   3. DNS: apex A = SWA stableInboundIP(172.168.218.80) · apex TXT 검증 코드 ·
      기존 서브도메인 5곳(bus·pay·calendar·apply·issue) CNAME 불변 + HTTP 200
   4. 라이브 Playwright: 390×844 라이트/다크 · 1280×800 — 버터 크림 배경·클레이 배너 이음새·아이콘 5종·
@@ -121,6 +122,77 @@ def shot(page, name):
     page.screenshot(path=os.path.join(PREVIEW, name))
 
 
+def make_favicons_sheet():
+    """두 사이트의 라이브 파비콘(16/32/180 · ico)을 나란히 묶은 비교 시트 preview/live_favicons_check.png."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw, ImageFont
+
+    font_path = "/usr/share/fonts/pickle-hwp/NotoSansCJKkr-Regular.ttf"
+    def F(sz):
+        try:
+            return ImageFont.truetype(font_path, sz)
+        except Exception:
+            return ImageFont.load_default()
+
+    sites = [
+        ("jin-an.kr", "진안군 생활 포털 · 마이산 마을집", "https://jin-an.kr"),
+        ("work.haebollag.com", "해볼락 업무 포털 · 종이 정리함", "https://work.haebollag.com"),
+    ]
+    ink, muted = (46, 41, 35), (117, 108, 96)
+    W, H = 1120, 660
+    sheet = Image.new("RGB", (W, H), (246, 242, 230))
+    d = ImageDraw.Draw(sheet)
+    d.text((28, 16), "라이브 파비콘 검증 — 두 사이트 새 포털 아이콘 (16 / 32 / 180px · favicon.ico 16·32·48)", font=F(23), fill=ink)
+    d.text((28, 50), "실제 라이브 URL에서 방금 내려받은 바이트로 렌더 · head 아이콘 link·manifest 모두 ?v=2 캐시버스터", font=F(14), fill=muted)
+
+    for i, (host, sub, base) in enumerate(sites):
+        bx, by, bw, bh = 28 + i * 540, 92, 524, 544
+        d.rounded_rectangle([bx, by, bx + bw, by + bh], radius=22, fill=(255, 253, 248), outline=(235, 227, 210), width=2)
+        d.text((bx + 24, by + 16), host, font=F(22), fill=ink)
+        d.text((bx + 24, by + 46), sub, font=F(14), fill=muted)
+
+        get = lambda nm: curl(base + "/" + nm)[2]
+        b16, b32, b180, bico = get("favicon-16.png"), get("favicon-32.png"), get("apple-touch-icon.png"), get("favicon.ico")
+        im16 = Image.open(BytesIO(b16)).convert("RGBA")
+        im32 = Image.open(BytesIO(b32)).convert("RGBA")
+        im180 = Image.open(BytesIO(b180)).convert("RGB")
+        imico = Image.open(BytesIO(bico)); imico.size = (48, 48); imico.load(); imico = imico.convert("RGBA")
+
+        # 왼쪽: 180×180 apple-touch-icon
+        ax, ay = bx + 24, by + 96
+        d.rounded_rectangle([ax - 2, ay - 2, ax + 182, ay + 182], radius=24, outline=(235, 227, 210), width=2)
+        sheet.paste(im180, (ax, ay))
+        d.text((ax, ay + 194), "apple-touch-icon.png", font=F(15), fill=ink)
+        d.text((ax, ay + 216), "180×180 · 불투명 풀블리드", font=F(13), fill=muted)
+        d.text((ax, ay + 236), f"sha256 {sha(b180)[:12]}", font=F(12), fill=muted)
+
+        # 오른쪽: 32 / 16 / ico — 실제 크기 + 확대
+        rx = bx + 238
+        NEAR = Image.Resampling.NEAREST
+        d.text((rx, by + 86), "favicon-32.png — 실제 32px + 3× 확대", font=F(14), fill=ink)
+        sheet.paste(im32, (rx, by + 108), im32)
+        sheet.paste(im32.resize((96, 96), NEAR), (rx + 52, by + 108), im32.resize((96, 96), NEAR))
+        d.text((rx, by + 212), f"sha256 {sha(b32)[:12]}", font=F(12), fill=muted)
+
+        d.text((rx, by + 240), "favicon-16.png — 실제 16px + 4× 확대", font=F(14), fill=ink)
+        sheet.paste(im16, (rx, by + 262), im16)
+        sheet.paste(im16.resize((64, 64), NEAR), (rx + 36, by + 262), im16.resize((64, 64), NEAR))
+        d.text((rx, by + 334), f"sha256 {sha(b16)[:12]}", font=F(12), fill=muted)
+
+        d.text((rx, by + 362), "favicon.ico — 48px 엔트리 + 2× 확대 (16·32·48)", font=F(14), fill=ink)
+        sheet.paste(imico, (rx, by + 384), imico)
+        sheet.paste(imico.resize((96, 96), NEAR), (rx + 64, by + 384), imico.resize((96, 96), NEAR))
+        d.text((rx, by + 482), f"sha256 {sha(bico)[:12]} · {len(bico)}B", font=F(12), fill=muted)
+
+        d.text((bx + 24, by + 506), "head: favicon.ico · favicon-32 · favicon-16 · apple-touch-icon — 모두 ?v=2", font=F(12), fill=muted)
+        d.text((bx + 24, by + 524), "manifest: icon-192 / 512 / maskable ?v=2 · sw CACHE " +
+               ("jinan-portal-v7" if i == 0 else "haebollag-work-v11"), font=F(12), fill=muted)
+
+    out = os.path.join(PREVIEW, "live_favicons_check.png")
+    sheet.save(out, "PNG", optimize=True)
+    return out
+
+
 def main():
     print("== 1. TLS · HTTP")
     try:
@@ -157,7 +229,7 @@ def main():
     ah = curl_headers(BASE + "/apps.json").lower()
     t.ok("no-store" in ah, "apps.json no-store")
     for pth in ["/manifest.json", "/sw.js", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
-                "/apple-touch-icon.png", "/favicon-32.png", "/og-image.png"] + CLAY_ASSETS:
+                "/apple-touch-icon.png", "/favicon-32.png", "/favicon-16.png", "/favicon.ico", "/og-image.png"] + CLAY_ASSETS:
         cc, ct, bb = curl(BASE + pth)
         t.ok(cc == "200" and len(bb) > 0, f"{pth} 200 ({cc}, {len(bb)}B)")
         if pth.startswith("/assets/"):
@@ -166,11 +238,29 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v6" in swl and "jinan-portal-v5" not in swl, "sw.js 캐시 버전 v6")
+    t.ok("jinan-portal-v7" in swl and "jinan-portal-v6" not in swl and "jinan-portal-v5" not in swl, "sw.js 캐시 버전 v7")
     t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
+    t.ok(all(s in swl for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "sw.js SHELL에 파비콘 ?v=2 4종")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
     t.ok(mf.get("name") == "진안군 생활 포털" and mf.get("display") == "standalone", "manifest 이름·standalone")
     t.ok(mf.get("theme_color") == BUTTER, f"manifest theme_color {BUTTER} ({mf.get('theme_color')})")
+    t.ok([i.get("src") for i in mf.get("icons", [])] == ["/icon-192.png?v=2", "/icon-512.png?v=2", "/icon-maskable-512.png?v=2"], f"라이브 manifest icons ?v=2 ({[i.get('src') for i in mf.get('icons', [])]})")
+    # head 아이콘 link ?v=2 + 옛 검정 5점 SVG/무버전 참조 0
+    lh = b2.decode("utf-8")
+    t.ok(all(s in lh for s in ['href="/favicon.ico?v=2"', 'href="/favicon-32.png?v=2"', 'href="/favicon-16.png?v=2"',
+                               'href="/apple-touch-icon.png?v=2"', 'href="/manifest.json?v=2"']),
+         "라이브 index.html head 아이콘·manifest link ?v=2")
+    t.ok(all(s not in lh for s in ['href="/favicon-32.png"', 'href="/apple-touch-icon.png"', 'href="/manifest.json"',
+                                   '"/icon.svg"', '"favicon.svg"', 'sizes="32x32" href="/favicon-32.png"']),
+         "라이브 index.html 옛 무버전 아이콘·SVG 참조 없음")
+    icb = curl(BASE + "/favicon.ico")[2]
+    t.ok(icb[:4] == b"\x00\x00\x01\x00" and int.from_bytes(icb[4:6], "little") == 3, f"라이브 favicon.ico ICO 매직·3사이즈 ({len(icb)}B)")
+    ico_sizes = sorted((icb[6 + 16 * i] or 256) for i in range(int.from_bytes(icb[4:6], "little")))
+    t.ok(ico_sizes == [16, 32, 48], f"라이브 favicon.ico 16/32/48 ({ico_sizes})")
+    t.ok(icb == open(os.path.join(ROOT, "favicon.ico"), "rb").read(), "라이브 favicon.ico = 로컬 바이트 일치")
+    t.ok(curl(BASE + "/favicon-16.png")[2] == open(os.path.join(ROOT, "favicon-16.png"), "rb").read(), "라이브 favicon-16.png = 로컬 바이트 일치")
+    t.ok(curl(BASE + "/favicon-32.png")[2] == open(os.path.join(ROOT, "favicon-32.png"), "rb").read(), "라이브 favicon-32.png = 로컬 바이트 일치")
+    t.ok(curl(BASE + "/apple-touch-icon.png")[2] == open(os.path.join(ROOT, "apple-touch-icon.png"), "rb").read(), "라이브 apple-touch-icon.png = 로컬 바이트 일치")
 
     # 헤더 로고·PWA 아이콘 — 라이브 실제 파일 검사
     from io import BytesIO
@@ -183,7 +273,7 @@ def main():
     t.ok(wmdev <= 5, f"라이브 로고 오른쪽 아래 워터마크 자리 잔여 0 (최대 편차 {wmdev})")
     for fn, sz, opaque in [("icon-192.png", 192, False), ("icon-512.png", 512, False),
                            ("icon-maskable-512.png", 512, True), ("apple-touch-icon.png", 180, True),
-                           ("favicon-32.png", 32, False)]:
+                           ("favicon-32.png", 32, False), ("favicon-16.png", 16, False)]:
         ic_code, _, ic_body = curl(BASE + "/" + fn)
         ic = Image.open(BytesIO(ic_body))
         t.ok(ic_code == "200" and ic.size == (sz, sz) and ic.format == "PNG", f"라이브 {fn} {sz}×{sz} PNG ({ic.size})")
@@ -315,6 +405,13 @@ def main():
                 shot(page, "live_butter_install_sheet.png")
             ctx.close()
         browser.close()
+
+    print("== 5. 파비콘 비교 시트 (live_favicons_check.png)")
+    try:
+        sheet_path = make_favicons_sheet()
+        t.ok(os.path.getsize(sheet_path) > 20000, f"파비콘 비교 시트 저장 {os.path.relpath(sheet_path, ROOT)} ({os.path.getsize(sheet_path)}B)")
+    except Exception as e:
+        t.ok(False, f"파비콘 비교 시트 생성 실패: {e}")
 
     print(f"\n결과: {t.passed} PASS / {t.failed} FAIL")
     if t.failed:
