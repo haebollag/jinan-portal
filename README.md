@@ -28,11 +28,11 @@ apps.json                  수록 앱 데이터 (여기만 고치면 화면이 �
 assets/hero-jinan-clay.webp  버터 크림 클레이 5:1 파노라마 배너 (2048×410)
 assets/icon-{bus,pay,calendar,apply,issue}.webp  정사각 256×256 클레이 크롭 아이콘 5종
 assets/logo-portal.webp    상단 헤더 로고 256×256 (2:1 원본 오른쪽 절반 — 마이산 마을집)
-manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v6)
+manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v7)
 staticwebapp.config.json   Azure SWA 캐시·보안 헤더(CSP·HSTS·nosniff 등)
-icon-192/512/maskable      PWA 아이콘 5종 (maskable 512 = 버터 크림 여백 12% · apple 180 · favicon 32) + og-image.png
+icon-192/512/maskable      PWA 아이콘 6종 (maskable 512 = 버터 크림 여백 12% · apple 180 · favicon 32·16) + favicon.ico(16/32/48) + og-image.png
 scripts/make_clay_assets.py  클레이 배너·아이콘 5종·crop_check·OG 이미지 생성 (Pillow)
-scripts/make_portal_logo.py  로고·PWA 아이콘 5종·portal_logos_crop_check 시트 생성 (Pillow · 워터마크 클린업)
+scripts/make_portal_logo.py  로고·PWA 아이콘 6종·favicon.ico·portal_logos_crop_check 시트 생성 (Pillow · 워터마크 클린업)
 scripts/make_icons.py      이전 다크 점박이 아이콘 렌더러 (지금은 미사용)
 test/test_verify.py        로컬 Playwright 검증
 test/verify_live.py        라이브 검증 (HTTP·TLS·sha256·클레이 에셋·로고·아이콘·서브도메인 5곳)
@@ -60,7 +60,7 @@ preview/                   검증 스크린샷 (crop_check.png = 아이콘 5종,
 | 크롭 | x=808, y=111, 한 변 500 → 256×256 WebP q90 (`assets/logo-portal.webp`) |
 | 배경 | 버터 크림 `#F6F2E6` 로 평탄화 — 마스커블 여백과 이음새 없음 |
 | 워터마크 | 오른쪽 아래 제미나이 별(x 1264~1308 · y 561~608)을 같은 y 줄 왼쪽 110px 종이 텍스처로 페더 10px 블렌드 — 잔여 편차 > 7 픽셀 625 → 0 |
-| PWA 아이콘 | `icon-192.png`·`icon-512.png` 라운드(RGBA) · `icon-maskable-512.png` 버터 크림 여백 12% + 원형 세이프존(내용 반지름 189px < 204.8) · `apple-touch-icon.png` 180 불투명 · `favicon-32.png` 32 |
+| PWA 아이콘 | `icon-192.png`·`icon-512.png` 라운드(RGBA) · `icon-maskable-512.png` 버터 크림 여백 12% + 원형 세이프존(내용 반지름 189px < 204.8) · `apple-touch-icon.png` 180 불투명 · `favicon-32.png` 32 · `favicon-16.png` 16 · `favicon.ico` 16/32/48 ICO |
 | 비교 시트 | `preview/portal_logos_crop_check.png` (왼쪽=해볼락 업무포털 · 오른쪽=진안 포털, 클린업 전/후 포함) |
 | 헤더 | `.logo` 44×44(PC 50×50) 라운드 15px(PC 17px) 쿠션 타일 + `img` object-fit cover · 다크모드 `brightness(.88)` |
 
@@ -104,12 +104,13 @@ LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu python3 test/
 python3 test/verify_live.py
 ```
 
-- 로컬: `test/local_run.log` — **393 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v6 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 5종 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0
-- 라이브: `test/live_run.log` — **225 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종+로고/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지, 라이브 아이콘 5종 치수·maskable 12% 여백
+- 로컬: `test/local_run.log` — **409 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v7 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 6종+favicon.ico 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0, head 아이콘 link·manifest ?v=2
+- 라이브: `test/live_run.log` — **240 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종+로고/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지, 라이브 아이콘 6종+favicon.ico 치수·maskable 12% 여백, 라이브 head/manifest ?v=2·옛 SVG 참조 0, 비교 시트 `preview/live_favicons_check.png`
 - 변경 기록(2026-12-26): 카드 순서를 `진안 버스 → 진안 달력 → 진안 구인·지원 → 진안 현안 따라가기 → 빠망아 도와줘!`로 변경, 하단 뉴스 링크 영역 삭제, sw 캐시 v3 · feat `7bcef87` · 라이브 176 PASS
 - 변경 기록(2026-12-26 08:35): 상단 로고(기본 점박이 SVG → `assets/logo-portal.webp` 라운드 쿠션 타일) · PWA 아이콘 5종을 새 클레이(마이산 마을집)로 교체 · sw 캐시 **v4** · feat `bc3f09b` · Actions `51864818375` 성공 · 로컬 391 PASS / 라이브 216 PASS
 - 이름 통일(2026-12-26): `issue` 카드 이름을 **`진안 현안 따라가기`**로 바꿈(apps.json·meta description·OG·twitter 설명·manifest 설명) · sw 캐시 **v5** · feat `c087b79` · Actions `51866965623` 성공 · 로컬 391 PASS / 라이브 225 PASS · 이름 390·1280에서 1줄·말줄임 없음 검사 추가 · 스크린샷 `preview/live_portal_renamed_mobile.png` (390×844)
 - 카드 문구 정리(2026-12-26): `빠망아 도와줘!` 카드 note를 **`픽앤고 님 제작`만** 남김 (apps.json note·README·테스트 문구 정리, 해당 문구 잔여 0건 검사 추가) · sw 캐시 **v6** · feat `e606c79` · Actions `51869420837` 성공 · 로컬 393 PASS / 라이브 225 PASS
+- 파비콘 교체(2026-12-26 09:38): 모바일 브라우저에 옛 검정 5점 파비콘이 남던 문제 — `favicon.ico`(16/32/48)·`favicon-16.png` 추가, head 아이콘 link(`shortcut icon` + 32·16 PNG + apple-touch 180) 4종과 `manifest.json` 아이콘 3종·manifest link에 `?v=2` 캐시버스터, sw 캐시 **v7** · feat `711410b` · Actions `51872033872` 성공 · 로컬 409 PASS / 0 FAIL · 라이브 240 PASS / 0 FAIL · 두 사이트(진안 포털·업무 포털) 비교 시트 `preview/live_favicons_check.png`
 - 증거 스크린샷(라이브): `preview/live_portal_renamed_mobile.png`, `preview/live_portal_new_logo_mobile.png`, `live_butter_mobile.png`, `live_butter_mobile_reordered.png`, `live_butter_mobile_dark.png`, `live_butter_desktop.png`, `live_butter_install_sheet.png`, `preview/portal_logos_crop_check.png`, `preview/crop_check.png`
 
 ## 배포

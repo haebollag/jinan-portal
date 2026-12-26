@@ -179,7 +179,7 @@ def make_favicons_sheet():
         sheet.paste(im16.resize((64, 64), NEAR), (rx + 36, by + 262), im16.resize((64, 64), NEAR))
         d.text((rx, by + 334), f"sha256 {sha(b16)[:12]}", font=F(12), fill=muted)
 
-        d.text((rx, by + 362), "favicon.ico — 48px 엔트리 + 2× 확대 (16·32·48)", font=F(14), fill=ink)
+        d.text((rx, by + 362), "favicon.ico — 48px + 2× (16·32·48)", font=F(14), fill=ink)
         sheet.paste(imico, (rx, by + 384), imico)
         sheet.paste(imico.resize((96, 96), NEAR), (rx + 64, by + 384), imico.resize((96, 96), NEAR))
         d.text((rx, by + 482), f"sha256 {sha(bico)[:12]} · {len(bico)}B", font=F(12), fill=muted)
