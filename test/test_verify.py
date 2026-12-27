@@ -47,7 +47,7 @@ EXPECTED = [
      "/assets/icon-bus.webp", "rgb(180, 83, 9)", "rgb(251, 241, 225)", "rgb(242, 192, 120)", "rgb(53, 38, 15)", "ico-bus"),
     ("calendar", "진안 달력", "축제·체험·교육·주민참여 일정", "https://calendar.jin-an.kr",
      "/assets/icon-calendar.webp", "rgb(224, 73, 27)", "rgb(255, 240, 233)", "rgb(255, 156, 114)", "rgb(58, 30, 18)", "ico-calendar"),
-    ("apply", "진안 구인·지원", "동네 구인공고와 지원사업 마감 D-day", "https://apply.jin-an.kr",
+    ("apply", "진안 구인·지원사업", "동네 구인공고와 지원사업 마감 D-day", "https://apply.jin-an.kr",
      "/assets/icon-apply.webp", "rgb(37, 99, 235)", "rgb(236, 243, 255)", "rgb(138, 180, 255)", "rgb(21, 35, 60)", "ico-job"),
     ("issue", "진안 현안 따라가기", "공식 기록·보도 출처 기반 타임라인", "https://issue.jin-an.kr",
      "/assets/icon-issue.webp", "rgb(79, 70, 229)", "rgb(238, 240, 254)", "rgb(165, 180, 252)", "rgb(30, 33, 64)", "ico-issue"),
@@ -532,6 +532,22 @@ def main():
         shot(page, "local_portal_desktop.png")
         ctx.close()
 
+        # ── 4-1. 카드 이름 '진안 구인·지원사업' 폭별 한 줄·말줄임 없음 (320/390/430/1280) ──
+        print("== 4-1. 카드 이름 '진안 구인·지원사업' 폭별 한 줄·말줄임 없음 (320/390/430/1280)")
+        for ww, hh in ((320, 700), (390, 844), (430, 932), (1280, 800)):
+            ctx2, page2, errors2 = open_page(browser, ww, hh, "light")
+            nm_el = page2.locator('.app[data-app="apply"] .app-name')
+            t.ok(nm_el.inner_text().strip() == "진안 구인·지원사업", f"[{ww}] apply 카드 이름")
+            nb = nm_el.bounding_box()
+            t.ok(nb and nb["height"] <= 24, f"[{ww}] apply 카드 이름 1줄 ({round(nb['height'], 1) if nb else None}px)")
+            nov = nm_el.evaluate("e => e.scrollWidth - e.clientWidth")
+            t.ok(nov <= 1, f"[{ww}] apply 카드 이름 말줄임 없음 (overflow {nov}px)")
+            t.ok(overflow(page2) <= 0, f"[{ww}] 가로 넘침 0px ({overflow(page2)})")
+            t.ok(not errors2, f"[{ww}] 콘솔 오류 0 ({errors2[:2]})")
+            if ww in (320, 430):
+                shot(page2, f"local_portal_mobile_{ww}.png")
+            ctx2.close()
+
         # ── 6. apps.json 자동 렌더 ──────────────────────────
         print("== 5. apps.json 1줄 추가 → 자동 렌더")
         d2 = json.loads(json.dumps(data))
@@ -744,7 +760,7 @@ def main():
         t.ok(page.get_attribute("link[rel=manifest]", "href") == "/manifest.json?v=2", "manifest link ?v=2")
         t.ok(page.evaluate("() => [...document.querySelectorAll('link[rel*=icon]')].every(l => l.href.startsWith(location.origin)) "), "head 아이콘 link 모두 same-origin")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v8" in swtxt and "jinan-portal-v7" not in swtxt and "jinan-portal-v6" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v8·no-store")
+        t.ok("jinan-portal-v9" in swtxt and "jinan-portal-v8" not in swtxt and "jinan-portal-v7" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v9·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
         t.ok(all(s in swtxt for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "서비스워커 SHELL에 파비콘 ?v=2 4종")
         page.wait_for_timeout(1500)
@@ -757,7 +773,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v8"] and sw_state["cached"] >= 19, f"캐시 v8에 셸+클레이+로고+파비콘 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v9"] and sw_state["cached"] >= 19, f"캐시 v9에 셸+클레이+로고+파비콘 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

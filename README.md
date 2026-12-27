@@ -12,11 +12,11 @@
 |---|---|---|---|---|---|
 | `bus` | 진안 버스 | <https://bus.jin-an.kr> | 진안군 버스 시간표·노선·정류장 검색 | `icon-bus.webp` | `#B45309` 앰버 |
 | `calendar` | 진안 달력 | <https://calendar.jin-an.kr> | 축제·체험·교육·주민참여 일정 | `icon-calendar.webp` | `#E0491B` 코랄 |
-| `apply` | 진안 구인·지원 | <https://apply.jin-an.kr> | 동네 구인공고와 지원사업 마감 D-day | `icon-apply.webp` | `#2563EB` 파랑 |
+| `apply` | 진안 구인·지원사업 | <https://apply.jin-an.kr> | 동네 구인공고와 지원사업 마감 D-day | `icon-apply.webp` | `#2563EB` 파랑 |
 | `issue` | 진안 현안 따라가기 | <https://issue.jin-an.kr> | 공식 기록·보도 출처 기반 타임라인 | `icon-issue.webp` | `#4F46E5` 인디고 |
 | `pay` | 빠망아 도와줘! | <https://pay.jin-an.kr> | 빠망카드 가맹점 466곳 찾기 · **픽앤고 님 제작** | `icon-pay.webp` | `#15803D` 초록 |
 
-- 카드 순서: `진안 버스` → `진안 달력` → `진안 구인·지원` → `진안 현안 따라가기` → `빠망아 도와줘!`(맨 아래)
+- 카드 순서: `진안 버스` → `진안 달력` → `진안 구인·지원사업` → `진안 현안 따라가기` → `빠망아 도와줘!`(맨 아래)
 - 상단 시그니처 배너: `assets/hero-jinan-clay.webp` (2048×410, 5:1, WebP q=88) — 백승열 님이 뽑은 수제 클레이 파노라마 원본 그대로, 모바일 390px에서도 5개 오브젝트가 잘리지 않고 전체가 보임
 - 푸터: `지역청년문화 사회적협동조합 해볼락` 한 줄만
 
@@ -28,7 +28,7 @@ apps.json                  수록 앱 데이터 (여기만 고치면 화면이 �
 assets/hero-jinan-clay.webp  버터 크림 클레이 5:1 파노라마 배너 (2048×410)
 assets/icon-{bus,pay,calendar,apply,issue}.webp  정사각 256×256 클레이 크롭 아이콘 5종
 assets/logo-portal.webp    상단 헤더 로고 256×256 (2:1 원본 오른쪽 절반 — 마이산 마을집)
-manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v8)
+manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v9)
 staticwebapp.config.json   Azure SWA 캐시·보안 헤더(CSP·HSTS·nosniff 등)
 icon-192/512/maskable      PWA 아이콘 6종 (maskable 512 = 버터 크림 여백 12% · apple 180 · favicon 32·16) + favicon.ico(16/32/48) + og-image.png
 scripts/make_clay_assets.py  클레이 배너·아이콘 5종·crop_check·OG 이미지 생성 (Pillow)

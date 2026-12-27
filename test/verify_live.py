@@ -38,7 +38,7 @@ EXPECTED_CNAMES = {
 EXPECTED_APPS = [
     ("bus", "진안 버스", "https://bus.jin-an.kr"),
     ("calendar", "진안 달력", "https://calendar.jin-an.kr"),
-    ("apply", "진안 구인·지원", "https://apply.jin-an.kr"),
+    ("apply", "진안 구인·지원사업", "https://apply.jin-an.kr"),
     ("issue", "진안 현안 따라가기", "https://issue.jin-an.kr"),
     ("pay", "빠망아 도와줘!", "https://pay.jin-an.kr"),
 ]
@@ -186,7 +186,7 @@ def make_favicons_sheet():
 
         d.text((bx + 24, by + 506), "head: favicon.ico · favicon-32 · favicon-16 · apple-touch-icon — 모두 ?v=2", font=F(12), fill=muted)
         d.text((bx + 24, by + 524), "manifest: icon-192 / 512 / maskable ?v=2 · sw CACHE " +
-               ("jinan-portal-v8" if i == 0 else "haebollag-work-v14"), font=F(12), fill=muted)
+               ("jinan-portal-v9" if i == 0 else "haebollag-work-v15"), font=F(12), fill=muted)
 
     out = os.path.join(PREVIEW, "live_favicons_check.png")
     sheet.save(out, "PNG", optimize=True)
@@ -238,7 +238,7 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v8" in swl and "jinan-portal-v7" not in swl and "jinan-portal-v6" not in swl, "sw.js 캐시 버전 v8")
+    t.ok("jinan-portal-v9" in swl and "jinan-portal-v8" not in swl and "jinan-portal-v7" not in swl, "sw.js 캐시 버전 v9")
     t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
     t.ok(all(s in swl for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "sw.js SHELL에 파비콘 ?v=2 4종")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
@@ -351,6 +351,12 @@ def main():
             t.ok(inb and inb["height"] <= want_h, f"[{name}] 진안 현안 따라가기 이름 1줄 ({round(inb['height'], 1) if inb else None}px)")
             inov = iss_name.evaluate("e => e.scrollWidth - e.clientWidth")
             t.ok(inov <= 1, f"[{name}] 진안 현안 따라가기 이름 말줄임 없음 (overflow {inov}px)")
+            ap_name = page.locator('.app[data-app="apply"] .app-name')
+            t.ok(ap_name.inner_text() == "진안 구인·지원사업", f"[{name}] 진안 구인·지원사업 이름 ({ap_name.inner_text()!r})")
+            apb = ap_name.bounding_box()
+            t.ok(apb and apb["height"] <= want_h, f"[{name}] 진안 구인·지원사업 이름 1줄 ({round(apb['height'], 1) if apb else None}px)")
+            apov = ap_name.evaluate("e => e.scrollWidth - e.clientWidth")
+            t.ok(apov <= 1, f"[{name}] 진안 구인·지원사업 이름 말줄임 없음 (overflow {apov}px)")
             t.ok(order == [a[0] for a in EXPECTED_APPS], f"[{name}] 카드 순서 {order}")
             t.ok(page.locator(".app").last.get_attribute("data-app") == "pay", f"[{name}] 마지막 카드 빠망아 도와줘!")
             if w == 1280:
@@ -410,6 +416,24 @@ def main():
             t.ok(page.locator("#installGuide .ig-steps li").count() == 2, f"[{name}] 안내 시트 2컷")
             if name == "mobile":
                 shot(page, "live_butter_install_sheet.png")
+            ctx.close()
+
+        # 좁은·중간 폭(320/430): 카드 이름 '진안 구인·지원사업' 한 줄·말줄임 없음
+        print("  320/430 카드 이름 한 줄·말줄임 없음")
+        for ww, hh in ((320, 700), (430, 932)):
+            ctx = browser.new_context(viewport={"width": ww, "height": hh}, color_scheme="light",
+                                      device_scale_factor=2, service_workers="block")
+            np = ctx.new_page()
+            np.goto(BASE + "/", wait_until="networkidle")
+            np.wait_for_selector(".app", timeout=12000)
+            np.wait_for_timeout(300)
+            nel = np.locator('.app[data-app="apply"] .app-name')
+            t.ok(nel.inner_text() == "진안 구인·지원사업", f"[{ww}] 진안 구인·지원사업 이름 ({nel.inner_text()!r})")
+            nbb = nel.bounding_box()
+            t.ok(nbb and nbb["height"] <= 24, f"[{ww}] 진안 구인·지원사업 이름 1줄 ({round(nbb['height'], 1) if nbb else None}px)")
+            t.ok(nel.evaluate("e => e.scrollWidth - e.clientWidth") <= 1, f"[{ww}] 진안 구인·지원사업 이름 말줄임 없음")
+            t.ok(overflow(np) <= 0, f"[{ww}] 가로 넘침 0px ({overflow(np)})")
+            shot(np, f"live_portal_mobile_{ww}.png")
             ctx.close()
 
         # 라이브 클릭: 내부 앱은 같은 탭 이동 · 빠망아 도와줘!만 새 탭

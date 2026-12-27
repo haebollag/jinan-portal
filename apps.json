@@ -3,7 +3,7 @@
     "title": "진안군 생활 포털",
     "subtitle": "진안 생활 도구를 한곳에 모았어요",
     "count_label": "생활 도구",
-    "updated_at": "2026-12-27"
+    "updated_at": "2026-12-28"
   },
   "apps": [
     {
@@ -34,7 +34,7 @@
     },
     {
       "id": "apply",
-      "name": "진안 구인·지원",
+      "name": "진안 구인·지원사업",
       "desc": "동네 구인공고와 지원사업 마감 D-day",
       "url": "https://apply.jin-an.kr",
       "host": "apply.jin-an.kr",
