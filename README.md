@@ -28,7 +28,7 @@ apps.json                  수록 앱 데이터 (여기만 고치면 화면이 �
 assets/hero-jinan-clay.webp  버터 크림 클레이 5:1 파노라마 배너 (2048×410)
 assets/icon-{bus,pay,calendar,apply,issue}.webp  정사각 256×256 클레이 크롭 아이콘 5종
 assets/logo-portal.webp    상단 헤더 로고 256×256 (2:1 원본 오른쪽 절반 — 마이산 마을집)
-manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v7)
+manifest.json, sw.js       PWA (network-first, /apps.json no-store, 캐시 jinan-portal-v8)
 staticwebapp.config.json   Azure SWA 캐시·보안 헤더(CSP·HSTS·nosniff 등)
 icon-192/512/maskable      PWA 아이콘 6종 (maskable 512 = 버터 크림 여백 12% · apple 180 · favicon 32·16) + favicon.ico(16/32/48) + og-image.png
 scripts/make_clay_assets.py  클레이 배너·아이콘 5종·crop_check·OG 이미지 생성 (Pillow)
@@ -86,6 +86,7 @@ preview/                   검증 스크린샷 (crop_check.png = 아이콘 5종,
 - `img` 는 카드 왼쪽 정사각 클레이 아이콘 경로(256×256 WebP). 있으면 그 이미지를 쓰고, 없으면 `icon` 의 SVG 스프라이트 `ico-<icon>` 을 찾고, 그것도 없으면 기본 `ico-link` 로 표시됩니다(이미지 로드 실패 시에도 `ico-link` 로 대체).
 - `color`/`tint` 는 라이트, `color_dark`/`tint_dark` 는 다크모드용(생략하면 라이트 값을 그대로 씀).
 - `note` 는 선택. 있으면 설명 아래 작은 줄로 표시됩니다.
+- `newTab` 은 선택. `true` 면 `target="_blank" rel="noopener noreferrer"` 로 새 창에서 열고, 없으면 **같은 창에서 이동**합니다(내부 앱 `*.jin-an.kr` 기본). 현재 `빠망아 도와줘!`(픽앤고 님 외부 제작·`pay.jin-an.kr`가 ppamang.netlify.app로 넘겨줌)만 `"newTab": true`, 나머지 내부 앱 4개(`bus`·`calendar`·`apply`·`issue`)는 같은 창. `index.html` 초기 스냅샷(크롤러·오프라인용 정적 링크)도 같은 규칙(빠망아 도와줘!만 `target="_blank"`).
 
 ## 홈 화면에 추가 (PWA 설치)
 
@@ -104,8 +105,9 @@ LD_LIBRARY_PATH=/workspace/.local/sysroot/usr/lib/x86_64-linux-gnu python3 test/
 python3 test/verify_live.py
 ```
 
-- 로컬: `test/local_run.log` — **409 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v7 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 6종+favicon.ico 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0, head 아이콘 link·manifest ?v=2
-- 라이브: `test/live_run.log` — **240 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종+로고/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지, 라이브 아이콘 6종+favicon.ico 치수·maskable 12% 여백, 라이브 head/manifest ?v=2·옛 SVG 참조 0, 비교 시트 `preview/live_favicons_check.png`
+- 로컬: `test/local_run.log` — **436 PASS / 0 FAIL**. 모바일 390×844 라이트/다크, PC 1280×800, 버터 크림 배경(#F6F2E6)·배너 이음새(이미지 상단 픽셀 ≈ 배경색)·배너 2048×410 전체 표시·클레이 아이콘 5종 256×256 로드·카드 쿠션 스타일·스태거 등장(clay-rise)·눌림 scale(.98)·`prefers-reduced-motion`, 5개 링크, 금지 문구 0, 종이/노이즈 질감 0, 픽앤고 표기, 설치 매트릭스(PC·iPhone Safari·iPhone Chrome·iPhone 카톡·Android Chrome·Samsung Internet·Android 카톡·beforeinstallprompt·standalone), apps.json 1줄 추가 자동 렌더, 가로 넘침 0px, 콘솔 오류 0, 서비스워커 v8 캐시, 헤더 로고 `logo-portal.webp` 256×256·라운드 타일·다크 brightness, PWA 아이콘 6종+favicon.ico 치수·maskable 12% 여백·원형 세이프존·워터마크 자리 잔여 0, head 아이콘 link·manifest ?v=2
+- 라이브: `test/live_run.log` — **261 PASS / 0 FAIL**. `https://jin-an.kr` HTTP 200·유효 TLS·`index.html`/`apps.json`/클레이 에셋 6종+로고/og-image sha256 일치, manifest/sw/아이콘/OG 200, apex DNS(A·CNAME·TXT), 기존 서브도메인 5곳 CNAME 불변·HTTP 200 유지, 라이브 아이콘 6종+favicon.ico 치수·maskable 12% 여백, 라이브 head/manifest ?v=2·옛 SVG 참조 0, 비교 시트 `preview/live_favicons_check.png`, 카드 5개 target/rel 전수 검사(내부 4개 target 없음 · 빠망아 도와줘! `_blank`+`noopener noreferrer`), 라이브 클릭으로 내부 앱 같은 탭 이동·빠망아 도와줘! 새 탭 확인
+- 같은 창 이동 전환(2026-12-27 12:28): 포털 카드를 누르면 전부 새 창이 열리던 것을 **내부 앱은 같은 창 이동, 외부/타인 제작 서비스만 새 창**으로 구분 — `apps.json`에 `빠망아 도와줘!`만 `"newTab": true`(나머지 4개 내부 앱은 필드 없음=같은 창), `index.html` 렌더는 `newTab === true`일 때만 `target="_blank" rel="noopener noreferrer"`·aria에 `새 창에서 열기` 추가, 초기 HTML 스냅샷 링크 5개도 같은 규칙으로 수정(내부 4개 target 제거·빠망아만 `_blank`+`noopener noreferrer`), sw 캐시 **v7→v8** · feat `e7e7a28`(origin/main SEO 커밋 `87a7772` 위에 리베이스) · Actions `52050449243` 성공 · 로컬 **436 PASS / 0 FAIL** · 라이브 **261 PASS / 0 FAIL** · 라이브 클릭: `진안 현안 따라가기` 같은 탭 이동(url `issue.jin-an.kr`·새 탭 0) · `빠망아 도와줘!` 새 탭(pay.jin-an.kr→ppamang.netlify.app·포털 탭 유지)
 - 변경 기록(2026-12-26): 카드 순서를 `진안 버스 → 진안 달력 → 진안 구인·지원 → 진안 현안 따라가기 → 빠망아 도와줘!`로 변경, 하단 뉴스 링크 영역 삭제, sw 캐시 v3 · feat `7bcef87` · 라이브 176 PASS
 - 변경 기록(2026-12-26 08:35): 상단 로고(기본 점박이 SVG → `assets/logo-portal.webp` 라운드 쿠션 타일) · PWA 아이콘 5종을 새 클레이(마이산 마을집)로 교체 · sw 캐시 **v4** · feat `bc3f09b` · Actions `51864818375` 성공 · 로컬 391 PASS / 라이브 216 PASS
 - 이름 통일(2026-12-26): `issue` 카드 이름을 **`진안 현안 따라가기`**로 바꿈(apps.json·meta description·OG·twitter 설명·manifest 설명) · sw 캐시 **v5** · feat `c087b79` · Actions `51866965623` 성공 · 로컬 391 PASS / 라이브 225 PASS · 이름 390·1280에서 1줄·말줄임 없음 검사 추가 · 스크린샷 `preview/live_portal_renamed_mobile.png` (390×844)
