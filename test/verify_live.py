@@ -153,6 +153,13 @@ def make_favicons_sheet():
 
         get = lambda nm: curl(base + "/" + nm)[2]
         b16, b32, b180, bico = get("favicon-16.png"), get("favicon-32.png"), get("apple-touch-icon.png"), get("favicon.ico")
+        if not b180.startswith(b"\x89PNG"):
+            # work.haebollag.com 등 Cloudflare Access 뒤에 있으면 로그인 페이지(HTML)가 온다 → 비교 시트를 비우고 사실대로 적는다
+            d.text((bx + 24, by + 110), "Cloudflare Access 로그인 화면(302) —", font=F(17), fill=ink)
+            d.text((bx + 24, by + 144), "바깥에서 라이브 파비콘을 내려받을 수 없어 비교 생략", font=F(14), fill=muted)
+            d.text((bx + 24, by + 524), "manifest: icon-192 / 512 / maskable ?v=2 · sw CACHE " +
+                   ("jinan-portal-v9" if i == 0 else "haebollag-work-v15"), font=F(12), fill=muted)
+            continue
         im16 = Image.open(BytesIO(b16)).convert("RGBA")
         im32 = Image.open(BytesIO(b32)).convert("RGBA")
         im180 = Image.open(BytesIO(b180)).convert("RGB")
