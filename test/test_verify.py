@@ -17,7 +17,9 @@
   8. 홈 화면에 추가 — 슬림 바, 안내 시트 2컷 매트릭스(PC / iPhone Safari / iPhone Chrome /
      iPhone 카톡 / Android Chrome / Samsung Internet / Android 카톡), 다시 보지 않기 localStorage,
      beforeinstallprompt 1탭 설치, standalone 자동 숨김
-  9. PWA — manifest(버터 크림 theme_color·아이콘 ?v=2)·아이콘 6종+ICO·OG 200, 서비스워커 v7 등록·활성·assets 캐시, 헤더 로고 이미지 타일
+  9. PWA — manifest(버터 크림 theme_color·아이콘 ?v=2)·아이콘 6종+ICO·OG 200, 서비스워커 v8 등록·활성·assets 캐시, 헤더 로고 이미지 타일
+ 10. 같은 창 vs 새 창 — 내부 앱 4개(bus·calendar·apply·issue)는 target 없이 같은 창 이동, 외부 서비스 빠망아 도와줘!(newTab: true)만
+     target=_blank rel="noopener noreferrer". 클릭 시 내부 앱은 같은 탭 이동·새 탭 0, 빠망아 도와줘!만 새 탭
 """
 import functools
 import json
@@ -163,6 +165,10 @@ def main():
         t.ok(a.get("img") == img, f"[{aid}] 클레이 아이콘 img {img} ({a.get('img')})")
     t.ok(apps[4].get("note") == PAY_NOTE, f"빠망아 도와줘! 원 제작자 표기 ({apps[4].get('note')!r})")
     t.ok(all("note" not in a for j, a in enumerate(apps) if j != 4), "다른 앱에는 note 없음")
+    # 내부 앱은 같은 창(newTab 없음/false), 외부 제작 빠망아 도와줘!만 newTab: true
+    t.ok(apps[4].get("newTab") is True, f"빠망아 도와줘! newTab: true ({apps[4].get('newTab')!r})")
+    t.ok(all(a.get("newTab") in (None, False) for a in apps[:4]),
+         f"내부 앱 4개는 newTab 없음(false) ({[a.get('newTab') for a in apps[:4]]})")
     t.ok(data["footer"] == FOOTER, "footer 문구")
     t.ok("news" not in data, "apps.json news 항목 없음(진안신문 링크 삭제)")
     t.ok(apps[-1]["id"] == "pay", "마지막 앱은 빠망아 도와줘!")
@@ -195,6 +201,16 @@ def main():
     t.ok("@keyframes clay-rise" in html_raw, "등장 스태거 keyframes clay-rise")
     t.ok("prefers-reduced-motion" in html_raw and "animation:none" in html_raw, "prefers-reduced-motion 존중")
     t.ok("calc(70ms + var(--i, 0) * 60ms)" in html_raw, "카드별 스태거 지연(--i)")
+    t.ok("if (newTab) {" in html_raw and "el.target = '_blank';" in html_raw
+         and html_raw.index("if (newTab) {") < html_raw.index("el.target = '_blank';"),
+         "index.html: newTab: true일 때만 target=_blank (조건부)")
+    t.ok("el.rel = 'noopener noreferrer';" in html_raw, "index.html: 새 창 카드 rel noopener noreferrer")
+    # 초기 HTML 스냅샷(크롤러·JS 꺼짐·오프라인)도 같은 규칙: 내부 4개는 target 없음, 빠망아 도와줘!만 새 창
+    t.ok(html_raw.count('target="_blank"') == 1
+         and 'href="https://pay.jin-an.kr" target="_blank" rel="noopener noreferrer"' in html_raw,
+         f"index.html 초기 스냅샷: 새 창은 빠망아 도와줘! 1곳만 ({html_raw.count('target=\"_blank\"')})")
+    for _u in ["https://bus.jin-an.kr", "https://calendar.jin-an.kr", "https://apply.jin-an.kr", "https://issue.jin-an.kr"]:
+        t.ok(f'href="{_u}" data-app=' in html_raw, f"index.html 초기 스냅샷: {_u} 같은 창(target 없음)")
     t.ok('id="heroBanner"' in html_raw and HERO in html_raw, "배너 img hero-jinan-clay.webp")
     t.ok('/assets/logo-portal.webp' in html_raw and 'class="logo"' in html_raw, "헤더 로고 img logo-portal.webp")
     t.ok('<div class="logo" aria-hidden="true">\n      <img src="/assets/logo-portal.webp"' in html_raw, "헤더 로고 타일 = 라운드 쿠션 img")
@@ -381,9 +397,15 @@ def main():
             card = page.locator(f'.app[data-app="{aid}"]')
             t.ok(card.count() == 1, f"[{aid}] 카드 존재")
             t.ok(card.get_attribute("href") == url, f"[{aid}] href {url} ({card.get_attribute('href')})")
-            t.ok(card.get_attribute("target") == "_blank", f"[{aid}] target=_blank")
-            rel = (card.get_attribute("rel") or "").split()
-            t.ok("noopener" in rel, f"[{aid}] rel noopener ({card.get_attribute('rel')})")
+            if aid == "pay":
+                t.ok(card.get_attribute("target") == "_blank", f"[{aid}] 외부 제작 → target=_blank")
+                rel = (card.get_attribute("rel") or "").split()
+                t.ok("noopener" in rel and "noreferrer" in rel, f"[{aid}] rel noopener noreferrer ({card.get_attribute('rel')})")
+                t.ok("새 창에서 열기" in (card.get_attribute("aria-label") or ""), f"[{aid}] aria-label 새 창 안내")
+            else:
+                t.ok(card.get_attribute("target") is None, f"[{aid}] 내부 앱 → target 없음(같은 창) ({card.get_attribute('target')!r})")
+                t.ok(card.get_attribute("rel") is None, f"[{aid}] 내부 앱 → rel 없음 ({card.get_attribute('rel')!r})")
+                t.ok("새 창" not in (card.get_attribute("aria-label") or ""), f"[{aid}] aria-label 새 창 문구 없음")
             txt = card.inner_text()
             t.ok(name in txt, f"[{aid}] 이름 표시")
             t.ok(desc in txt, f"[{aid}] 설명 표시")
@@ -516,13 +538,20 @@ def main():
         d2["apps"].append({"id": "test-app", "name": "새 앱", "desc": "데이터만 추가한 테스트 앱",
                            "url": "https://new.jin-an.kr", "icon": "unknown-icon",
                            "color": "#0F766E", "tint": "#E6F5F3"})
+        d2["apps"].append({"id": "test-ext", "name": "새 외부 앱", "desc": "newTab: true 테스트 앱",
+                           "url": "https://ext.example.com", "icon": "unknown-icon",
+                           "color": "#0F766E", "tint": "#E6F5F3", "newTab": True})
         ctx, page, errors = open_page(browser, 390, 844, "light", route_apps=d2)
-        t.ok(page.locator(".app").count() == 6, f"카드 6장 ({page.locator('.app').count()})")
+        t.ok(page.locator(".app").count() == 7, f"카드 7장 ({page.locator('.app').count()})")
         last = page.locator('.app[data-app="test-app"]')
         t.ok(last.count() == 1 and last.get_attribute("href") == "https://new.jin-an.kr", "새 앱 카드 렌더·href")
+        t.ok(last.get_attribute("target") is None, "newTab 없는 새 앱 → 같은 창(target 없음)")
+        ext = page.locator('.app[data-app="test-ext"]')
+        t.ok(ext.get_attribute("target") == "_blank" and "noopener" in (ext.get_attribute("rel") or "") and "noreferrer" in (ext.get_attribute("rel") or ""),
+             f"newTab: true 새 앱 → 새 창 + rel noopener noreferrer ({ext.get_attribute('rel')})")
         t.ok(last.locator(".app-ico use").get_attribute("href") == "#ico-link", "img 없는 앱 → 기본 SVG 아이콘")
         t.ok(last.locator(".app-ico img").count() == 0, "img 없는 앱엔 img 없음")
-        t.ok(page.locator("#appCount").inner_text().strip() == "생활 도구 6개", "개수 칩 자동 갱신 6개")
+        t.ok(page.locator("#appCount").inner_text().strip() == "생활 도구 7개", "개수 칩 자동 갱신 7개")
         t.ok(not errors, f"새 앱 추가 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 
@@ -656,8 +685,45 @@ def main():
         t.ok(page.locator("#installBar").is_hidden(), "standalone: 설치 바 자동 숨김")
         ctx.close()
 
-        # ── 9. PWA ──────────────────────────────────────────
-        print("== 8. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v7)")
+        # ── 9. 내부 앱 같은 창 이동 · 외부만 새 창 ───────────────
+        print("== 8. 클릭: 내부 앱 4개 같은 탭 이동 · 빠망아 도와줘!만 새 탭")
+        stub = "<!doctype html><html><head><meta charset=utf-8><title>STUB</title></head><body><h1>stub</h1></body></html>"
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="block")
+        page = ctx.new_page()
+        def stub_handler(s):
+            return lambda r: r.fulfill(status=200, content_type="text/html; charset=utf-8", body=stub.replace("stub", s))
+        for sub in ["bus", "calendar", "apply", "issue"]:
+            page.route(f"https://{sub}.jin-an.kr/**", stub_handler(sub))
+        ctx.route("https://pay.jin-an.kr/**", stub_handler("pay"))
+        popups = []
+        page.on("popup", lambda p: popups.append(p))
+        for sub in ["bus", "calendar", "apply", "issue"]:
+            page.goto(BASE + "/", wait_until="networkidle")
+            page.wait_for_selector(".app")
+            page.locator(f'.app[data-app="{sub}"]').click(no_wait_after=True)
+            try:
+                page.wait_for_url(f"https://{sub}.jin-an.kr/**", timeout=8000)
+                moved = page.url.startswith(f"https://{sub}.jin-an.kr/")
+            except Exception:
+                moved = False
+            page.wait_for_timeout(150)
+            t.ok(moved, f"[{sub}] 클릭 → 같은 탭에서 {sub}.jin-an.kr 이동 (url={page.url})")
+            t.ok(len(popups) == 0 and len(ctx.pages) == 1, f"[{sub}] 새 탭 0 (popups={len(popups)}, pages={len(ctx.pages)})")
+        # 빠망아 도와줘!는 새 탭
+        page2 = ctx.new_page()
+        page2.goto(BASE + "/", wait_until="networkidle")
+        page2.wait_for_selector(".app")
+        with page2.expect_popup() as pi:
+            page2.locator('.app[data-app="pay"]').click()
+        pp = pi.value
+        pp.wait_for_load_state("domcontentloaded")
+        t.ok(pp.url.startswith("https://pay.jin-an.kr/"), f"[pay] 클릭 → 새 탭 {pp.url}")
+        t.ok(page2.url.rstrip("/") == BASE, f"[pay] 새 탭이라 원래 포털 탭은 그대로 ({page2.url})")
+        t.ok(len(ctx.pages) == 3, f"[pay] 페이지 수 = 포털 2 + 새 탭 1 ({len(ctx.pages)})")
+        ctx.close()
+
+        # ── 10. PWA ──────────────────────────────────────────
+        print("== 9. PWA (manifest · 아이콘 · OG · 클레이 에셋 · 서비스워커 v8)")
         ctx, page, errors = open_page(browser, 390, 844, "light", sw=True)
         for pth in ["/manifest.json", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png",
                     "/apple-touch-icon.png", "/favicon-32.png", "/favicon-16.png", "/favicon.ico", "/og-image.png", "/sw.js", "/apps.json",
@@ -678,7 +744,7 @@ def main():
         t.ok(page.get_attribute("link[rel=manifest]", "href") == "/manifest.json?v=2", "manifest link ?v=2")
         t.ok(page.evaluate("() => [...document.querySelectorAll('link[rel*=icon]')].every(l => l.href.startsWith(location.origin)) "), "head 아이콘 link 모두 same-origin")
         swtxt = page.request.get(BASE + "/sw.js").text()
-        t.ok("jinan-portal-v7" in swtxt and "jinan-portal-v6" not in swtxt and "jinan-portal-v5" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v7·no-store")
+        t.ok("jinan-portal-v8" in swtxt and "jinan-portal-v7" not in swtxt and "jinan-portal-v6" not in swtxt and "no-store" in swtxt, "서비스워커 캐시 버전 v8·no-store")
         t.ok("/assets/hero-jinan-clay.webp" in swtxt and "/assets/logo-portal.webp" in swtxt and all(e[4] in swtxt for e in EXPECTED), "서비스워커 SHELL에 클레이 에셋 6종+로고")
         t.ok(all(s in swtxt for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "서비스워커 SHELL에 파비콘 ?v=2 4종")
         page.wait_for_timeout(1500)
@@ -691,7 +757,7 @@ def main():
             return { active: !!reg.active, scope: reg.scope, cache: keys, cached };
         }""")
         t.ok(sw_state and sw_state["active"], f"서비스워커 활성 ({sw_state})")
-        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v7"] and sw_state["cached"] >= 19, f"캐시 v7에 셸+클레이+로고+파비콘 저장 ({sw_state and sw_state['cached']}개)")
+        t.ok(sw_state and sw_state["cache"] == ["jinan-portal-v8"] and sw_state["cached"] >= 19, f"캐시 v8에 셸+클레이+로고+파비콘 저장 ({sw_state and sw_state['cached']}개)")
         t.ok(not errors, f"PWA 콘솔 오류 0 ({errors[:2]})")
         ctx.close()
 

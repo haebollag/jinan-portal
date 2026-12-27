@@ -186,7 +186,7 @@ def make_favicons_sheet():
 
         d.text((bx + 24, by + 506), "head: favicon.ico · favicon-32 · favicon-16 · apple-touch-icon — 모두 ?v=2", font=F(12), fill=muted)
         d.text((bx + 24, by + 524), "manifest: icon-192 / 512 / maskable ?v=2 · sw CACHE " +
-               ("jinan-portal-v7" if i == 0 else "haebollag-work-v11"), font=F(12), fill=muted)
+               ("jinan-portal-v8" if i == 0 else "haebollag-work-v14"), font=F(12), fill=muted)
 
     out = os.path.join(PREVIEW, "live_favicons_check.png")
     sheet.save(out, "PNG", optimize=True)
@@ -238,7 +238,7 @@ def main():
         if pth == "/og-image.png":
             t.ok(sha(bb) == sha(open(os.path.join(ROOT, "og-image.png"), "rb").read()), "og-image.png 라이브 = 로컬 sha256")
     swl = curl(BASE + "/sw.js")[2].decode("utf-8")
-    t.ok("jinan-portal-v7" in swl and "jinan-portal-v6" not in swl and "jinan-portal-v5" not in swl, "sw.js 캐시 버전 v7")
+    t.ok("jinan-portal-v8" in swl and "jinan-portal-v7" not in swl and "jinan-portal-v6" not in swl, "sw.js 캐시 버전 v8")
     t.ok("/assets/logo-portal.webp" in swl, "sw.js SHELL에 logo-portal.webp")
     t.ok(all(s in swl for s in ["/favicon.ico?v=2", "/favicon-16.png?v=2", "/favicon-32.png?v=2", "/apple-touch-icon.png?v=2"]), "sw.js SHELL에 파비콘 ?v=2 4종")
     mf = json.loads(curl(BASE + "/manifest.json")[2].decode("utf-8"))
@@ -331,6 +331,13 @@ def main():
             for aid, nm, url in EXPECTED_APPS:
                 card = page.locator(f'.app[data-app="{aid}"]')
                 t.ok(card.count() == 1 and card.get_attribute("href") == url, f"[{name}] {aid} href {url}")
+                if aid == "pay":
+                    rel = card.get_attribute("rel") or ""
+                    t.ok(card.get_attribute("target") == "_blank" and "noopener" in rel and "noreferrer" in rel,
+                         f"[{name}] {aid} 외부 제작 → 새 창 target=_blank rel=noopener noreferrer ({rel})")
+                else:
+                    t.ok(card.get_attribute("target") is None and card.get_attribute("rel") is None,
+                         f"[{name}] {aid} 내부 앱 → 같은 창(target 없음) (target={card.get_attribute('target')!r}, rel={card.get_attribute('rel')!r})")
                 t.ok(nm in card.inner_text(), f"[{name}] {aid} 이름")
                 im = card.locator(".app-ico img.app-ico-img")
                 t.ok(im.count() == 1 and im.get_attribute("src") == f"/assets/icon-{aid}.webp", f"[{name}] {aid} 클레이 아이콘")
@@ -404,6 +411,34 @@ def main():
             if name == "mobile":
                 shot(page, "live_butter_install_sheet.png")
             ctx.close()
+
+        # 라이브 클릭: 내부 앱은 같은 탭 이동 · 빠망아 도와줘!만 새 탭
+        print("  클릭 검증: 내부 앱 같은 탭 · 빠망아 도와줘! 새 탭")
+        ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="light", service_workers="block")
+        cp = ctx.new_page()
+        cp.goto(BASE + "/", wait_until="networkidle")
+        cp.wait_for_selector(".app", timeout=12000)
+        popups = []
+        cp.on("popup", lambda p: popups.append(p))
+        cp.locator('.app[data-app="issue"]').click()
+        cp.wait_for_url("https://issue.jin-an.kr/**", timeout=15000)
+        cp.wait_for_load_state("domcontentloaded")
+        t.ok(cp.url.startswith("https://issue.jin-an.kr/"), f"[click] 진안 현안 따라가기 → 같은 탭 이동 ({cp.url})")
+        t.ok(len(popups) == 0 and len(ctx.pages) == 1, f"[click] 내부 앱 클릭 새 탭 0 (popups={len(popups)}, pages={len(ctx.pages)})")
+        t.ok("진안 현안 따라가기" in cp.title(), f"[click] 같은 탭에서 이슈 페이지 로드 (title={cp.title()!r})")
+        cp.close()
+        cp2 = ctx.new_page()
+        cp2.goto(BASE + "/", wait_until="networkidle")
+        cp2.wait_for_selector(".app", timeout=12000)
+        with cp2.expect_popup() as pi2:
+            cp2.locator('.app[data-app="pay"]').click()
+        p2 = pi2.value
+        p2.wait_for_load_state("domcontentloaded")
+        p2.wait_for_timeout(1200)
+        t.ok("pay.jin-an.kr" in p2.url or "ppamang" in p2.url, f"[click] 빠망아 도와줘! → 새 탭 ({p2.url})")
+        t.ok(cp2.url.rstrip("/") == BASE, f"[click] 빠망아 도와줘! 클릭 후 포털 탭 유지 ({cp2.url})")
+        t.ok(len(ctx.pages) >= 3, f"[click] 새 탭 열림 (pages={len(ctx.pages)})")
+        ctx.close()
         browser.close()
 
     print("== 5. 파비콘 비교 시트 (live_favicons_check.png)")

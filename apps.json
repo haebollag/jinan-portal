@@ -3,7 +3,7 @@
     "title": "진안군 생활 포털",
     "subtitle": "진안 생활 도구를 한곳에 모았어요",
     "count_label": "생활 도구",
-    "updated_at": "2026-12-26"
+    "updated_at": "2026-12-27"
   },
   "apps": [
     {
@@ -70,7 +70,8 @@
       "tint": "#E6F5EB",
       "color_dark": "#7BD69A",
       "tint_dark": "#13291B",
-      "note": "픽앤고 님 제작"
+      "note": "픽앤고 님 제작",
+      "newTab": true
     }
   ],
   "footer": "지역청년문화 사회적협동조합 해볼락"
